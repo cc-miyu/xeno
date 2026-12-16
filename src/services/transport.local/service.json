@@ -1,7 +1,7 @@
 {
   "id": "transport.local",
   "description": "本机线路：跟 opencode 与本机服务说话，列模型、发对话、解析回包",
-  "version": "27.3.0",
+  "version": "27.3.1",
   "provides": [
     "consume",
     "events",

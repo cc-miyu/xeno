@@ -44,9 +44,9 @@ export function boxText(el) {
 // 会把成功说成“没发出去”。内容脚本在导航时会被卸载，等不到地址变化，所以只报看到的东西。
 export function submitSaid(el, secret, text) {
   const now = boxText(el);
-  if (now === null) return "\n（回车按了；框里现在读不到，拿不到不等于没发出去，下一步 read 看页面标题）";
+  if (now === null) return "\n（回车按了；框里现在读不到，拿不到不等于没发出去；需要确认页面结果再 read）";
   return now
-    ? "\n（回车按了；框里还有字不代表没发出去，很多站点搜完会保留关键词，下一步 read 看页面标题）"
+    ? "\n（回车按了；框里还有字不代表没发出去，很多站点搜完会保留关键词；输入和提交已完成，要看结果再 read）"
     : "\n（「" + (secret ? "••••••" : String(text).slice(0, 20)) + "」发出去了，框已清空）";
 }
 

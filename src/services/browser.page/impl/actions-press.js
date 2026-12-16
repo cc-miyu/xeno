@@ -49,7 +49,7 @@ export function createPress({ d, w, withDiff }) {
     if (w.location.href !== from) return out + "\n（地址变了，发出去了）";
     const left = boxText(at);
     const hint = multi ? "\n（这个框天生多行：回车在这里通常只是换行。真要提交，用 click 点这个站的发送/提交按钮）" : "";
-    if (left === null) return out + "\n（框里现在读不到，不能确认发没发出去；下一步 read 看页面标题）";
+    if (left === null) return out + "\n（框里现在读不到，不能确认发没发出去；需要确认页面结果再 read）";
     return out + (left ? "\n（框里还有「" + left.slice(0, 20) + "」，多半没发出去）" + hint : "\n（「" + was.slice(0, 20) + "」发出去了，框已清空）");
   };
 }

@@ -467,6 +467,7 @@
   color: var(--text-2);
   font-size: var(--fs-1);
   line-height: 1.6;
+  white-space: pre-wrap;
   scrollbar-width: thin;
 }
 

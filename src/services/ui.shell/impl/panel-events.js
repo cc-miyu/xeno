@@ -1,5 +1,23 @@
 import { handleTool } from "./panel-tools.js";
 
+// 思考块标题跟着步骤走，不再用“思考中”盖住执行和等回执的空档。
+const THINK_HEAD = "思考中 · 正在拆解这一步";
+const THINK_NEXT = "思考中 · 正在拆解下一步";
+const THINK_RUN = "动作执行中 · 等回执";
+const THINK_WAIT = "已回执 · 等下一步";
+const THINK_FAIL = "没成功 · 等下一步";
+
+function flushThink(cur) {
+  if (cur && cur.thinkPending && cur.thinkBody) {
+    cur.thinkBody.appendData(cur.thinkPending);
+    cur.thinkPending = "";
+  }
+}
+
+function setThinkHead(cur, text) {
+  if (cur && cur.thinkHead) cur.thinkHead.textContent = text;
+}
+
 // 面板事件只做“当前轮”的增量渲染；done/fail 交给 turns 收口。
 export function createPanelEvents(p) {
   return {
@@ -25,7 +43,7 @@ export function createPanelEvents(p) {
         n.className = "thinking";
         const head = document.createElement("div");
         head.className = "think-head";
-        head.textContent = "思考中 · 正在拆解这一步";
+        head.textContent = THINK_HEAD;
         const body = document.createElement("div");
         body.className = "think-live";
         const node = document.createTextNode("");
@@ -35,9 +53,18 @@ export function createPanelEvents(p) {
         const before = cur.skel || cur.bubble.querySelector(".txt");
         cur.bubble.insertBefore(n, before);
         cur.thinkEl = n;
+        cur.thinkHead = head;
         cur.thinkBody = node;
         cur.thinkBox = body;
+        cur.thinkClosed = false;
         if (p.gpu) p.gpu.enter(n, "rise", { duration: 160 });
+      } else if (cur.thinkClosed) {
+        // 回执后模型又开了一步：旧思考留在上面，空一行，标题回到“思考中”。
+        flushThink(cur);
+        if (cur.thinkBody.length) cur.thinkBody.appendData("\n\n");
+        cur.thinkClosed = false;
+        cur.thinkPaintAt = 0;
+        setThinkHead(cur, THINK_NEXT);
       }
       const add = String(a.t);
       const room = Math.max(0, p.THINK_MAX - (cur.thinkBody ? cur.thinkBody.length : 0) - (cur.thinkPending || "").length);
@@ -61,6 +88,16 @@ export function createPanelEvents(p) {
         if (seen && !/\n$/.test(seen)) cur.stream.push("\n");
       }
       handleTool(a, cur, p.toolChip);
+      if (cur && cur.thinkHead) {
+        if (a.phase === "start") {
+          flushThink(cur);
+          cur.thinkClosed = true;
+          setThinkHead(cur, THINK_RUN);
+        } else if (cur.thinkClosed) {
+          flushThink(cur);
+          setThinkHead(cur, a.ok ? THINK_WAIT : THINK_FAIL);
+        }
+      }
     },
     reset(a) {
       const cur = p.getCur();
@@ -72,6 +109,9 @@ export function createPanelEvents(p) {
       // reset 是换模型/换候选：旧候选已经吐出的思考也要从 DOM 里清掉，
       // 否则新候选的第一段思考会粘在旧候选的后面。
       if (cur.thinkBody) cur.thinkBody.textContent = "";
+      cur.thinkClosed = false;
+      cur.thinkPaintAt = 0;
+      setThinkHead(cur, THINK_HEAD);
       if (a.model) p.toast("已切到 " + String(a.model).replace(/^[^/]+\//, ""), "");
     },
     switch(a) {

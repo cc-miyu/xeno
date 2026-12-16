@@ -55,7 +55,8 @@ export function createTurns(t) {
     }
     t.trimInner();
     t.scrollEnd();
-    const think = String(a.reasoning || (liveThink && liveThink.textContent) || "").slice(0, t.THINK_MAX);
+    // 实时块里是各步思考拼起来的全集；a.reasoning 只有最后一步，只在没流到实时块时兜底。
+    const think = String((liveThink && liveThink.textContent) || a.reasoning || "").slice(0, t.THINK_MAX);
     const state = t.getState();
     if (think && state && state.cfg && state.cfg.showThink !== false) {
       const det = document.createElement("details");
