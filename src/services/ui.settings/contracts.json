@@ -1,6 +1,6 @@
 {
   "id": "ui.settings",
-  "version": "27.3.10",
+  "version": "27.3.11",
   "envelope": {
     "args": "array",
     "returns": "any",

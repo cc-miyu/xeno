@@ -1,5 +1,6 @@
 import { fail, safeCall } from "../../../core/index.js";
 import { submitHandle, submitSaid, isBox, boxText, editTarget, soleBox, boxNear } from "./actions-common.js";
+import { isSecretField } from "./read.js";
 
 // 写字族：往框里放一段文字，然后证明它真的进去了。
 //
@@ -37,8 +38,9 @@ export function createType(dom, withDiff) {
     // 有目标走 targetOf（idx/selector/role/by_text/nth）；没目标就填页面上唯一的框。
     const pick = pickBox(args);
     const el = editTarget(pick.el);
-    // 密码框的值不回读：回执会进聊天记录、也会进模型上下文，写「填了 888888」等于把密码抄了两遍。
-    const secret = el.tagName === "INPUT" && String(el.type || "").toLowerCase() === "password";
+    // 敏感框的值不回读：回执会进聊天记录、也会进模型上下文，写「填了 888888」等于把密码抄了两遍。
+    // 判据统一走 read.js 的 isSecretField（password / hidden / 名字或 autocomplete 命中敏感词）。
+    const secret = isSecretField(el);
     // 框里的值由 diff 收尾时统一比对（.value 是 property，MutationObserver 收不到）。
     let trustedTyped = false;
     const out = await withDiff("填了 " + (secret ? "••••••" : String(text).slice(0, 40)), () => {
