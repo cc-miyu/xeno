@@ -16,9 +16,12 @@ import * as relayClient from "../services/relay.client/index.js";
 import { askConfirm, rejectConfirms, resolveConfirm } from "./background-helpers.js";
 import { createAttach } from "./background/attach.js";
 import { registerMenus } from "./background/menus.js";
+import { installRedirectGuard } from "./background/redirect-guard.js";
 const api = typeof browser !== "undefined" ? browser : (typeof chrome !== "undefined" ? chrome : null);
 if (!api) throw new Error("这个环境没有 WebExtension runtime");
 const log = core.createLog({ scope: "bg", level: "info" });
+const netGuard = installRedirectGuard(api, api.runtime.getURL(netFetch.manifest.worker));
+if (!netGuard) log.error("net redirect guard missing", { worker: netFetch.manifest.worker });
 
 // 最后一道兜底：任何漏掉 catch 的 Promise 拒绝都要进日志。
 // 没有这一层时，后台里一个未处理的拒绝在 Firefox 上只留一条控制台警告，

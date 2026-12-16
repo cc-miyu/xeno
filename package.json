@@ -1,6 +1,6 @@
 {
   "name": "miyu-sidebar",
-  "version": "27.3.2",
+  "version": "27.3.3",
   "private": true,
   "type": "module",
   "description": "Miyu 侧栏 26.0.2：逻辑微内核 + 20 个运行时服务 + net.fetch Worker 隔离 + 本机运行时。",

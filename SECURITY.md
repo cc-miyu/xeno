@@ -11,6 +11,7 @@
 | `history` / `bookmarks` | 查询用户自己的历史/书签 | 只读；不批量上传 |
 | `cookies` | 用户显式查询当前站点 cookie | 工具参数校验；不自动外发 |
 | `clipboardWrite` | 复制正文/结果 | 只在用户点击复制时写 |
+| `webRequest` / `webRequestBlocking` | 在 `net.worker` 的 GET 重定向真正发出前取消本机/内网/元数据请求 | 监听器只匹配 worker origin 的 GET；POST 本机 OCR、后台请求和普通网页浏览不受影响 |
 
 `clipboardRead` 不申请：Firefox 各版本行为不一致，且读取剪贴板属于高敏感能力，宁可少一个功能。
 
@@ -21,6 +22,7 @@
 3. **本机中转**：只监听 `127.0.0.1`，每次启动生成 token；`/call` / `/reply` 都要 token；消息上限 256KB。
 4. **供应链**：生产依赖为空；开发依赖走 `npm audit --omit=dev`；发布包带 SHA256SUMS，安装器逐包校验。
 5. **密钥**：不写进源码、日志、trace snippet；`trace()` 只保留 20 条、120 字符摘要。
+6. **重定向 SSRF**：`browser_fetch` 的初始 URL、worker 请求入口、最终 `res.url` 都走共享的 `isPrivateHost`（IPv4/IPv6/映射地址/localhost/非 http 一律按内网拒绝）；浏览器 `webRequest` 在重定向 GET 发出前再次拦截，避免 302 把公网 URL 带到本机中继或云元数据地址。
 
 ## 发布前必须跑
 

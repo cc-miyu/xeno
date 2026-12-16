@@ -1,7 +1,7 @@
 {
   "id": "ui.settings",
   "description": "设置页：钥匙、地址、模型、等待档位的表单与校验",
-  "version": "27.3.2",
+  "version": "27.3.3",
   "provides": [
     "createSettings"
   ],

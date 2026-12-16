@@ -8,7 +8,7 @@ const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"))
 const man = JSON.parse(fs.readFileSync(path.join(ROOT, "dist/manifest.json"), "utf8"));
 const fails = [];
 
-const EXPECTED = ["tabs", "activeTab", "storage", "downloads", "history", "bookmarks", "cookies", "clipboardWrite", "<all_urls>"];
+const EXPECTED = ["tabs", "activeTab", "storage", "downloads", "history", "bookmarks", "cookies", "clipboardWrite", "webRequest", "webRequestBlocking", "<all_urls>"];
 const perms = man.permissions || [];
 if (man.version !== pkg.version) fails.push("manifest 版本 " + man.version + " != " + pkg.version);
 if (man.manifest_version !== 2) fails.push("manifest_version 不是 2");

@@ -12,7 +12,7 @@ const PAGE = process.env.MIYU_PAGE || 'file://' + path.join(ROOT, 'dist/sidebar.
 const CHUNKS = 320;
 const CHUNK = 64;
 const TURNS = Math.max(1, Number(process.env.MIYU_PROFILE_TURNS) || 12);
-const VERSION = process.env.MIYU_VERSION || '27.3.2';
+const VERSION = process.env.MIYU_VERSION || '27.3.3';
 const OUT = process.env.MIYU_PROFILE_OUT || new URL('./profile-results.json', import.meta.url).pathname;
 
 function state() {

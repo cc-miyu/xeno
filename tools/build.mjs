@@ -58,7 +58,9 @@ export function manifest(priv) {
     background: { scripts: ["bg.bundle.js"], persistent: true },
     // 页面脚本不在每个标签页常驻。browser.tabs.ask 在第一次真正要读/点页面时
     // 用 executeScript 注入 page.bundle.js；普通网页因此少背一份 53KB 脚本。
-    permissions: ["tabs", "activeTab", "storage", "downloads", "history", "bookmarks", "cookies", "clipboardWrite", "clipboardRead", "menus", "<all_urls>"].concat(priv ? ["xenoTrusted"] : []),
+    // webRequest + webRequestBlocking：在 net.worker 的 GET 重定向落到
+    // 本机/内网/元数据地址前取消请求（redirect:"manual" 在 Firefox 拿不到 Location）。
+    permissions: ["tabs", "activeTab", "storage", "downloads", "history", "bookmarks", "cookies", "clipboardWrite", "clipboardRead", "menus", "webRequest", "webRequestBlocking", "<all_urls>"].concat(priv ? ["xenoTrusted"] : []),
     // 特权层：让动作走进 Gecko 的事件管线（isTrusted: true）。
     // 这是"增强"不是"前提"——两条 about:config 没开时它整个不存在，
     // 上层自动降级到合成事件，并在回执里说清降级了。

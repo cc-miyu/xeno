@@ -1,9 +1,16 @@
 import { fail, later, cancelLater, cancelReader } from "../../../core/index.js";
 import { truncate } from "../../../lib/index.js";
+import { isPrivateHost } from "../../../lib/net.js";
 import { linksFromHtml, rssLinks, textFromHtml } from "./html.js";
 export { textFromHtml } from "./html.js";
 
 const LIMIT = 8 * 1024 * 1024;
+
+async function dropBody(res) {
+  try {
+    if (res && res.body && typeof res.body.cancel === "function") await res.body.cancel();
+  } catch (e) { /* best-effort：已经在拦截路径上，取消失败也不能把正文交出去 */ }
+}
 
 // 所有响应都必须有硬上限。旧 search 直接 res.text()，一个大页面能把
 // 4GB 机器的扩展进程直接顶爆；这里统一成流式计数，超了立刻掐。
@@ -65,6 +72,10 @@ async function engineRows(f, url, parent, parse, outer) {
         "User-Agent": "Mozilla/5.0 Xeno",
       },
     });
+    if (isPrivateHost(res.url || "")) {
+      await dropBody(res);
+      throw fail("E_TOOL_BLOCKED", { message: "搜索页重定向到了本机/内网/元数据地址，已拦截" });
+    }
     if (!res.ok) throw fail("E_NET", { status: res.status, message: "搜索回了 " + res.status });
     const rows = parse(await readLimited(res, 2 * 1024 * 1024, "搜索页"));
     if (!rows.length) throw fail("E_NET", { message: "搜索页没有结果" });
@@ -102,65 +113,85 @@ function withTimeout(signal, ms) {
   return ctl.signal;
 }
 
-export function createNet(fetchImpl) {
-  const f = fetchImpl || ((...a) => fetch(...a));
-
-  // url 不做 host 白名单：要读本机 opencode 和用户打开的外部网页，堵内网等于废功能。
-  // 代价是模型能读本机/内网任意 http 服务——入口受 executor 的 effect 闸门管。
-  async function fetchText(args, ctx) {
-    const a = inputOf(args, "fetchText");
-    const url = requiredText(a, "url", "fetchText");
-    const res = await f(url, {
+// definitions.js 的 risk 只校验初始 URL；浏览器 fetch 会自动跟随 302，
+// 所以实际发请求的网络层必须再查入口与最终地址。浏览器侧还有
+// background/redirect-guard.js 的 webRequest 拦截，在重定向请求发出前取消。
+async function fetchTextWith(f, args, ctx) {
+  const a = inputOf(args, "fetchText");
+  const url = requiredText(a, "url", "fetchText");
+  if (isPrivateHost(url)) {
+    throw fail("E_TOOL_BLOCKED", { message: "fetch 只取公网地址；本机/内网/元数据地址一律不走" });
+  }
+  let res;
+  try {
+    res = await f(url, {
       signal: withTimeout(ctx && ctx.signal, 20000),
       redirect: "follow",
       headers: { Accept: "text/html,application/json;q=0.9,*/*;q=0.8" },
     });
-    if (!res.ok) {
-      const extra = { status: res.status, message: "取 " + url + " 回了 " + res.status };
-      if (res.status < 500) extra.retryable = false;
-      throw fail("E_NET", extra);
-    }
-    const ct = String((res.headers && res.headers.get("content-type")) || "");
-    if (!res.body || typeof res.body.getReader !== "function") {
-      throw fail("E_NET", { status: res.status, message: "响应没有可读正文，可能是 204/HEAD 或网关把 body 丢了" });
-    }
-    const reader = res.body.getReader();
-    const dec = new TextDecoder();
-    let size = 0;
-    let text = "";
-    const cap = Number(a.max_chars) > 0 ? Number(a.max_chars) : 2000;
-    const from = Number(a.cursor) > 0 ? Number(a.cursor) : 0;
-    const limit = Number(a.max_bytes) > 0 ? Math.min(LIMIT, Number(a.max_bytes)) : LIMIT;
-    try {
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        size += value.length;
-        if (size > limit) {
-          throw fail("E_NET", { message: "这个响应超过 " + Math.round(limit / 1024) + "KB，不整段拉。要哪一块给个 cursor，或者直接给接口地址" });
-        }
-        text += dec.decode(value, { stream: true });
-        if (text.length > from + cap + 4096) break;
-      }
-      text += dec.decode();
-    } catch (e) {
-      cancelReader(reader);
-      throw e;
-    }
-    cancelReader(reader);
-    if (/json/i.test(ct)) {
-      try { text = JSON.stringify(JSON.parse(text), null, 1); } catch (e) { /* best-effort：声明 JSON 但正文不合法，按原文返回 */ }
-    } else if (/html/i.test(ct)) {
-      text = textFromHtml(text);
-    }
-    const got = truncate(text, cap, from);
-    return {
-      text: got.text || "（这个地址没有正文）",
-      hasMore: got.hasMore,
-      cursor: got.hasMore ? got.cursor : from + (got.text || "").length,
-      meta: { url, bytes: size, ct, total: got.total },
-    };
+  } catch (e) {
+    if (e && (e.name === "AbortError" || e.name === "TimeoutError")) throw e;
+    throw fail("E_NET", {
+      message: "取 " + url + " 没成功：" + String((e && e.message) || e) + "（如果地址重定向到本机/内网，安全策略会直接掐断）",
+      retryable: true,
+    }, e);
   }
+  // 拿不到最终 URL 也按不可信处理：宁可拒绝，不赌它没有发生重定向。
+  const finalUrl = String(res.url || "");
+  if (isPrivateHost(finalUrl)) {
+    await dropBody(res);
+    throw fail("E_TOOL_BLOCKED", { message: "fetch 只取公网地址；重定向后的地址属于本机/内网/元数据，已拦截" });
+  }
+  if (!res.ok) {
+    const extra = { status: res.status, message: "取 " + url + " 回了 " + res.status };
+    if (res.status < 500) extra.retryable = false;
+    throw fail("E_NET", extra);
+  }
+  const ct = String((res.headers && res.headers.get("content-type")) || "");
+  if (!res.body || typeof res.body.getReader !== "function") {
+    throw fail("E_NET", { status: res.status, message: "响应没有可读正文，可能是 204/HEAD 或网关把 body 丢了" });
+  }
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let size = 0;
+  let text = "";
+  const cap = Number(a.max_chars) > 0 ? Number(a.max_chars) : 2000;
+  const from = Number(a.cursor) > 0 ? Number(a.cursor) : 0;
+  const limit = Number(a.max_bytes) > 0 ? Math.min(LIMIT, Number(a.max_bytes)) : LIMIT;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      size += value.length;
+      if (size > limit) {
+        throw fail("E_NET", { message: "这个响应超过 " + Math.round(limit / 1024) + "KB，不整段拉。要哪一块给个 cursor，或者直接给接口地址" });
+      }
+      text += dec.decode(value, { stream: true });
+      if (text.length > from + cap + 4096) break;
+    }
+    text += dec.decode();
+  } catch (e) {
+    cancelReader(reader);
+    throw e;
+  }
+  cancelReader(reader);
+  if (/json/i.test(ct)) {
+    try { text = JSON.stringify(JSON.parse(text), null, 1); } catch (e) { /* best-effort：声明 JSON 但正文不合法，按原文返回 */ }
+  } else if (/html/i.test(ct)) {
+    text = textFromHtml(text);
+  }
+  const got = truncate(text, cap, from);
+  return {
+    text: got.text || "（这个地址没有正文）",
+    hasMore: got.hasMore,
+    cursor: got.hasMore ? got.cursor : from + (got.text || "").length,
+    meta: { url, bytes: size, ct, total: got.total },
+  };
+}
+
+export function createNet(fetchImpl) {
+  const f = fetchImpl || ((...a) => fetch(...a));
+  async function fetchText(args, ctx) { return fetchTextWith(f, args, ctx); }
 
   async function search(args, ctx) {
     const a = inputOf(args, "search");

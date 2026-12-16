@@ -1,4 +1,5 @@
 import { S } from "../index.js";
+import { isPrivateHost } from "../net.js";
 import { dict } from "../../core/table.js";
 import actions from "../../../contracts/actions.json" with { type: "json" };
 
@@ -25,17 +26,7 @@ const URL_PAGE = /^(https?:|about:|file:|data:)/i;
 // cookie 属于“某个页面”，data: 没有稳定的 origin，不该拿来查 cookie。
 const URL_COOKIE = /^(https?:|file:|about:)/i;
 
-// 本机与内网地址：fetch 是带 <all_urls> 的直连，不加这道门，模型一句话就能读
-// 本机中转、路由管理页、云元数据（169.254.169.254）。解析失败一律按内网处理——
-// 宁可疑，不放行。
-const PRIVATE_HOST = /^(localhost|127\.|0\.0\.0\.0|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|::1$|fe80:|f[cd][0-9a-f]{2}:)/i;
-function privateHost(u) {
-  try {
-    const h = new URL(String(u)).hostname.replace(/^\[|\]$/g, "");
-    return PRIVATE_HOST.test(h);
-  } catch (e) { return true; }
-}
-
+// 本机与内网地址的规则只在 lib/net.js 声明一次，工具前置校验与实际网络层共用。
 export const TOOLS = dict({
   browser_read: {
     group: "read",
@@ -73,7 +64,7 @@ export const TOOLS = dict({
     },
     budget: { expectMs: 8000, hardMs: 12000, maxBytes: 8 * 1024 * 1024 },
     safe: true,
-    risk: (a) => blocked(privateHost(a && a.url),
+    risk: (a) => blocked(isPrivateHost(a && a.url),
       "fetch 只取公网地址；本机/内网/元数据地址一律不走（会打到本机中转或云元数据）"),
     run: "fetch",
   },
