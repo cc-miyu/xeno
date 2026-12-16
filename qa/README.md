@@ -13,7 +13,7 @@
 
     node qa/check.mjs          # 人读
     node qa/check.mjs --json   # 机读
-    node qa/check.mjs --strict # 有不过就退出码 1
+    node qa/check.mjs --strict # 必需工具/配置缺失、解析失败或检查有不过都退出码 1
 
 ## 八把尺子
 
@@ -29,6 +29,8 @@
 | 8 | `service-manifest.mjs` | 本项目 | 契约与源码一致性（纯比对，非断言框架） | 17 服务 · 0 问题 |
 
 `knip`（死导出）在 4GB 机器上会因 oxc-parser 分配 ArrayBuffer 失败而崩溃，本机跳过。
+
+`--strict` 下，dist 未构建、web-ext/Sonar/安全规则/tsc/jscpd/madge 缺失或输出解析失败都算失败；ruff 未安装可以跳过，但已安装时发现的告警算失败。
 
 ## 依赖
 

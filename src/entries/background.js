@@ -21,7 +21,7 @@ const api = typeof browser !== "undefined" ? browser : (typeof chrome !== "undef
 if (!api) throw new Error("这个环境没有 WebExtension runtime");
 const log = core.createLog({ scope: "bg", level: "info" });
 const netGuard = installRedirectGuard(api, api.runtime.getURL(netFetch.manifest.worker));
-if (!netGuard) log.error("net redirect guard missing", { worker: netFetch.manifest.worker });
+if (!netGuard) log.error("net redirect guard missing: worker network disabled", { worker: netFetch.manifest.worker });
 
 // 最后一道兜底：任何漏掉 catch 的 Promise 拒绝都要进日志。
 // 没有这一层时，后台里一个未处理的拒绝在 Firefox 上只留一条控制台警告，
@@ -38,7 +38,7 @@ const host = core.createKernel({
   name: "background",
   clock,
   log,
-  spawn: createSpawner({ platform: { browser: api } }),
+  spawn: createSpawner({ platform: { browser: api }, allowWorker: Boolean(netGuard) }),
   platform: {
     browser: api,
     storage: api.storage.local,

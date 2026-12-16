@@ -35,10 +35,28 @@ function run(cmd, args, opt) {
 // [1] Mozilla 官方
 function webExt() {
   const dir = path.join(ROOT, "dist");
-  if (!fs.existsSync(path.join(dir, "manifest.json"))) { R.webExt = { skipped: "dist 未构建" }; return; }
+  if (!fs.existsSync(path.join(dir, "manifest.json"))) {
+    R.webExt = { skipped: "dist 未构建", error: "dist 未构建" };
+    fail.push("web-ext lint: dist 未构建");
+    return;
+  }
   const r = run(BIN("web-ext"), ["lint", "--source-dir", dir, "--output", "json"]);
-  if (!r.out) { R.webExt = { error: "无法执行" }; fail.push("web-ext lint 无法执行"); return; }
-  const d = JSON.parse(r.out);
+  if (!r.out) {
+    R.webExt = { error: "无法执行" };
+    fail.push("web-ext lint 无法执行" + (r.err ? "：" + r.err.trim().slice(0, 160) : ""));
+    return;
+  }
+  let d;
+  try { d = JSON.parse(r.out); } catch (e) {
+    R.webExt = { error: "输出解析失败" };
+    fail.push("web-ext lint 输出解析失败");
+    return;
+  }
+  if (!d || typeof d !== "object") {
+    R.webExt = { error: "输出格式无效" };
+    fail.push("web-ext lint 输出格式无效");
+    return;
+  }
   const errs = d.errors || [], warns = d.warnings || [];
   R.webExt = {
     errors: errs.length, warnings: warns.length,
@@ -54,10 +72,28 @@ function webExt() {
 // [2] SonarQube 规则（项目自带 qa/eslint.config.mjs）
 function sonar() {
   const cfg = path.join(ROOT, "qa/eslint.config.mjs");
+  if (!fs.existsSync(cfg)) {
+    R.sonar = { error: "缺少 ESLint 配置" };
+    fail.push("SonarQube 配置缺失");
+    return;
+  }
   const r = run(BIN("eslint"), ["-c", cfg, "src", "-f", "json"]);
-  if (!r.out) { R.sonar = { error: "无法执行" }; return; }
+  if (!r.out) {
+    R.sonar = { error: "无法执行" };
+    fail.push("SonarQube 无法执行" + (r.err ? "：" + r.err.trim().slice(0, 160) : ""));
+    return;
+  }
   let rows;
-  try { rows = JSON.parse(r.out); } catch { R.sonar = { error: "输出解析失败" }; return; }
+  try { rows = JSON.parse(r.out); } catch (e) {
+    R.sonar = { error: "输出解析失败" };
+    fail.push("SonarQube 输出解析失败");
+    return;
+  }
+  if (!Array.isArray(rows) || !rows.length) {
+    R.sonar = { error: "没有检查到源码文件" };
+    fail.push("SonarQube 没有检查到源码文件");
+    return;
+  }
   const items = [];
   for (const f of rows) for (const m of f.messages) {
     items.push({ rule: m.ruleId || "PARSE", message: String(m.message).slice(0, 140),
@@ -73,11 +109,28 @@ function sonar() {
 // [3] 安全规则（外部配置，含 no-unsanitized）
 function security() {
   const cfg = path.join(QA, "eslint.config.mjs");
-  if (!fs.existsSync(cfg)) { R.security = { skipped: "无安全规则配置" }; return; }
+  if (!fs.existsSync(cfg)) {
+    R.security = { skipped: "无安全规则配置", error: "缺少安全规则配置" };
+    fail.push("安全规则配置缺失");
+    return;
+  }
   const r = run(BIN("eslint"), ["--config", cfg, "src/", "-f", "json"]);
-  if (!r.out) { R.security = { error: "无法执行" }; return; }
+  if (!r.out) {
+    R.security = { error: "无法执行" };
+    fail.push("安全规则无法执行" + (r.err ? "：" + r.err.trim().slice(0, 160) : ""));
+    return;
+  }
   let rows;
-  try { rows = JSON.parse(r.out); } catch { R.security = { error: "输出解析失败" }; return; }
+  try { rows = JSON.parse(r.out); } catch (e) {
+    R.security = { error: "输出解析失败" };
+    fail.push("安全规则输出解析失败");
+    return;
+  }
+  if (!Array.isArray(rows) || !rows.length) {
+    R.security = { error: "没有检查到源码文件" };
+    fail.push("安全规则没有检查到源码文件");
+    return;
+  }
   let errors = 0, warnings = 0;
   const items = [];
   for (const f of rows) for (const m of f.messages) {
@@ -94,11 +147,17 @@ function security() {
 function tsc() {
   const r = run(BIN("tsc"), ["-p", "qa/tsconfig.json"]);
   const lines = (r.out || "").split("\n").filter((l) => /error TS\d+/.test(l));
+  if (!lines.length && !r.ok) {
+    R.tsc = { error: "无法执行或无诊断输出" };
+    fail.push("tsc 无法执行" + (r.err ? "：" + r.err.trim().slice(0, 160) : ""));
+    return;
+  }
   const codes = {};
   for (const l of lines) { const m = l.match(/error (TS\d+)/); if (m) codes[m[1]] = (codes[m[1]] || 0) + 1; }
   // 真缺陷：空值/未声明，JSDoc 缺失导致的 TS2339 属噪声（见 qa/README.md）
   const real = ["TS2531", "TS2532", "TS18047", "TS2345", "TS2304"].reduce((n, c) => n + (codes[c] || 0), 0);
   R.tsc = { total: lines.length, codes, real };
+  if (real) fail.push(`tsc 真缺陷: ${real} 条`);
 }
 
 // [5] jscpd
@@ -106,7 +165,13 @@ function jscpd() {
   const r = run(BIN("jscpd"), ["src", "--min-tokens", "70", "--format", "javascript", "--silent"]);
   const text = (r.out || "") + (r.err || "");
   const m = text.match(/Found (\d+) exact clones with (\d+)\(([\d.]+)%\) duplicated lines/);
-  R.jscpd = m ? { clones: +m[1], lines: +m[2], pct: parseFloat(m[3]) } : { error: "输出解析失败" };
+  if (!m) {
+    R.jscpd = { error: "输出解析失败或无法执行" };
+    fail.push("jscpd 输出解析失败或无法执行" + (text.trim() ? "：" + text.trim().slice(0, 160) : ""));
+    return;
+  }
+  R.jscpd = { clones: +m[1], lines: +m[2], pct: parseFloat(m[3]) };
+  if (R.jscpd.pct >= 1) fail.push(`jscpd 重复率: ${R.jscpd.pct}%（目标 <1%）`);
 }
 
 // [6] madge
@@ -114,8 +179,12 @@ function madge() {
   // --json 让结果落在 stdout；非 json 模式把结论写到 stderr，容易误判。
   const r = run(BIN("madge"), ["--circular", "--extensions", "js", "src", "--json"]);
   let list = null;
-  try { list = JSON.parse((r.out || "").trim() || "null"); } catch { list = null; }
-  if (!Array.isArray(list)) { R.madge = { skipped: "输出非 JSON" }; return; }
+  try { list = JSON.parse((r.out || "").trim() || "null"); } catch (e) { list = null; }
+  if (!Array.isArray(list)) {
+    R.madge = { skipped: "输出非 JSON", error: "输出非 JSON 或无法执行" };
+    fail.push("madge 输出非 JSON 或无法执行" + (r.err ? "：" + r.err.trim().slice(0, 160) : ""));
+    return;
+  }
   R.madge = { circular: list.length, clean: list.length === 0, list: list.slice(0, 3) };
   if (list.length) fail.push(`循环依赖: ${list.length} 组`);
 }
@@ -126,9 +195,15 @@ function ruff() {
   const text = (r.out || "") + (r.err || "");
   if (/command not found|ENOENT|not recognized/i.test(text)) { R.ruff = { skipped: true }; return; }
   const lines = text.split("\n").filter((l) => /:\d+:\d+: [A-Z]/.test(l));
+  if (!lines.length && !r.ok) {
+    R.ruff = { error: "执行失败" };
+    fail.push("ruff 执行失败" + (text.trim() ? "：" + text.trim().slice(0, 160) : ""));
+    return;
+  }
   const byCode = {};
   for (const l of lines) { const m = l.match(/\s([A-Z]+\d+)\s/); if (m) byCode[m[1]] = (byCode[m[1]] || 0) + 1; }
   R.ruff = { total: lines.length, byCode };
+  if (lines.length) fail.push(`ruff: ${lines.length} 条`);
 }
 
 // [8] 服务清单
@@ -141,6 +216,7 @@ function manifest() {
 webExt(); sonar(); security(); tsc(); jscpd(); madge(); ruff(); manifest();
 
 if (ARGS.has("--json")) {
+  R.failures = fail.slice();
   console.log(JSON.stringify(R, null, 2));
 } else {
   const W = R.webExt || {}, S = R.sonar || {}, Sec = R.security || {}, T = R.tsc || {}, J = R.jscpd || {}, M = R.madge || {}, RU = R.ruff || {}, MF = R.manifest || {};
