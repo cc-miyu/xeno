@@ -8,13 +8,12 @@ const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"))
 const man = JSON.parse(fs.readFileSync(path.join(ROOT, "dist/manifest.json"), "utf8"));
 const fails = [];
 
-const EXPECTED = ["tabs", "activeTab", "storage", "downloads", "history", "bookmarks", "cookies", "clipboardWrite", "webRequest", "webRequestBlocking", "<all_urls>"];
+const EXPECTED = ["tabs", "activeTab", "storage", "downloads", "history", "bookmarks", "cookies", "clipboardWrite", "clipboardRead", "menus", "dns", "webRequest", "webRequestBlocking", "<all_urls>"];
 const perms = man.permissions || [];
 if (man.version !== pkg.version) fails.push("manifest 版本 " + man.version + " != " + pkg.version);
 if (man.manifest_version !== 2) fails.push("manifest_version 不是 2");
 for (const p of perms) if (!EXPECTED.includes(p)) fails.push("多出未审计权限：" + p);
 for (const p of EXPECTED) if (!perms.includes(p)) fails.push("缺少已审计权限：" + p);
-if (perms.includes("clipboardRead")) fails.push("clipboardRead 未纳入 Firefox 兼容审计");
 
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
 function walkJs(dir) {

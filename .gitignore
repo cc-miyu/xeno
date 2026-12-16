@@ -9,3 +9,5 @@ __pycache__/
 .uiaudit.mjs
 perf/*.log
 .verify-state.json
+
+qa/node_modules

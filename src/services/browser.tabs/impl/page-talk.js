@@ -1,6 +1,7 @@
 import { fail, safeCall, later, cancelLater } from "../../../core/index.js";
 import { coerce } from "../../../lib/errors/index.js";
 import { isInternal } from "../../../lib/index.js";
+import { isFileUrl } from "../../../lib/net.js";
 
 // 一次页面动作的对话：投递、失败重试一次（必要时补注入）、和停止赛跑、和硬上限赛跑。
 // 这里不管标签页怎么找，只保证“要么拿到结果，要么给出一个能看懂的错误”。
@@ -65,6 +66,11 @@ export function createPageTalk(core) {
   }
 
   async function askPage(op, args, tab) {
+    if (isFileUrl(tab.url)) {
+      throw fail("E_TOOL_BLOCKED", {
+        message: "这是本地文件页（file:），不会把本机文件内容读进模型上下文；请换普通网页。",
+      });
+    }
     if (isInternal(tab.url)) {
       throw fail("E_PAGE_GONE", {
         message: "这是 Firefox 内部页（" + String(tab.url).slice(0, 80) + "），没有可读正文；换普通网页或先打开目标页。",

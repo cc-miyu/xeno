@@ -58,7 +58,7 @@ export function createTerminal(run) {
     if (content !== st.emitted) run.emitReset(content, lane, "final");
     resolve(Object.assign({}, result, {
       content,
-      model: lane ? lane.ref : "",
+      model: result.model || (lane ? lane.ref : ""),
       reasoning: st.think || String(result.reasoning || ""),
       meta: Object.assign({}, result.meta || {}, {
         ttft: ttftOf(lane, st.startedAt),

@@ -21,13 +21,13 @@ VERSION = "unknown"
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Miyu R5-A 本机硬件/真机验收")
-    ap.add_argument("--quick", action="store_true", help="只跑 control/sim/ui.buttons 目标回归")
+    ap.add_argument("--quick", action="store_true", help="快速模式（行为回归仍走当前 QA 套件）")
     ap.add_argument("--no-build", action="store_true", help="跳过 npm run build，直接用现有 dist")
     ap.add_argument("--no-browser", action="store_true", help="跳过真实 Firefox 探测")
     ap.add_argument("--headed", action="store_true", help="Firefox 不用 headless；要看 HD610 真实合成时加这个")
     ap.add_argument("--require-browser", action="store_true", help="没有 Firefox/web-ext 时判 FAIL")
     ap.add_argument("--install-deps", action="store_true", help="缺 node_modules 时自动 npm ci")
-    ap.add_argument("--with-mutation", action="store_true", help="额外跑 8 个变异测试")
+    ap.add_argument("--with-mutation", action="store_true", help="兼容旧参数；旧变异脚本已移除，仅记录 SKIP")
     ap.add_argument("--gpu-bench", action="store_true", help="额外跑 6 秒 glxgears 粗测")
     ap.add_argument("--firefox", default=None, help="Firefox 可执行文件路径")
     ap.add_argument("--web-ext", default=None, help="web-ext 可执行文件路径")

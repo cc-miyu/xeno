@@ -1,7 +1,7 @@
 {
   "id": "net.fetch",
   "description": "唯一出网口：云 provider SSE、本机服务 JSON、页面抓取，超时与取消走 clock",
-  "version": "27.3.3",
+  "version": "27.3.4",
   "provides": [
     "fetchText",
     "search",

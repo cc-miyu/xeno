@@ -18,10 +18,11 @@ if (missing.length) {
 // 一份从不说谎的日志，比一份数字好看的日志有用。真实数字由各工具自己打印。
 const STEPS = [
   { name: "构建 " + pkg.version, cmd: process.execPath, args: ["tools/build.mjs"] },
+  { name: "QA 行为回归", cmd: process.execPath, args: ["tools/test.mjs"] },
   { name: "第三方验证（web-ext lint + ESLint + 服务清单）", cmd: process.execPath, args: ["qa/check.mjs", "--strict"] },
   { name: "静态门禁", cmd: process.execPath, args: ["tools/gates.mjs"] },
   { name: "隐式契约", cmd: process.execPath, args: ["tools/contracts.mjs"] },
-  { name: "Python 静态检查（ruff）", cmd: "bash", args: ["-lc", "command -v ruff >/dev/null && ruff check python/ || echo '(ruff 未安装，跳过)'"] },
+  { name: "Python 静态检查（ruff）", cmd: "bash", args: ["-lc", "if command -v ruff >/dev/null 2>&1; then ruff check python/; else echo '(ruff 未安装，跳过)'; fi"] },
   { name: "安全/重复代码审计", cmd: process.execPath, args: ["tools/audit.mjs"] },
   {
     name: "构建并打包 " + pkg.version,
@@ -43,4 +44,4 @@ for (const step of STEPS) {
   console.log("[OK] " + step.name + " " + seconds + "s");
 }
 
-console.log("\n✓ 全链路通过：构建、测试、门禁、契约、变异、覆盖率、Python、审计、打包");
+console.log("\n✓ 全链路通过：构建、QA 回归、第三方验证、静态门禁、隐式契约、Python、审计、打包");

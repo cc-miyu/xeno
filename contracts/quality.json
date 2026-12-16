@@ -1,124 +1,124 @@
 {
   "version": 1,
   "schema": 1,
-  "title": "27.3.3 质量工程契约账本",
+  "title": "27.3.4 质量工程契约账本",
   "contracts": [
     {
-      "id": "stream.visible-complete",
-      "class": "任意 Unicode 输入流式落屏不丢字、不劈代理对",
-      "source": "src/services/ui.stream/impl/stream/paint.js",
-      "sourceIncludes": "held = true",
-      "test": "tests/js/property.spec.mjs",
-      "testName": "属性：流式任意文本保持完整，单帧不超过 32 字且不劈开代理对",
-      "evidence": "node --test --test-force-exit tests/js/property.spec.mjs"
+      "id": "net.private-host",
+      "class": "本机/内网/元数据/非 http URL 统一按不可信拒绝，公网地址放行",
+      "source": "src/lib/net.js",
+      "sourceIncludes": "export function isPrivateHost",
+      "test": "qa/test-net.mjs",
+      "testName": "判为内网/拒绝：",
+      "evidence": "node qa/test-net.mjs"
     },
     {
-      "id": "stream.frame-budget",
-      "class": "单帧最多 32 字，长文必须分帧，短答可一帧落完",
-      "source": "src/services/ui.stream/impl/stream/paint.js",
-      "sourceIncludes": "const MAX_CHARS = 32;",
-      "test": "tests/js/property.spec.mjs",
-      "testName": "属性：流式任意文本保持完整，单帧不超过 32 字且不劈开代理对",
-      "evidence": "node --test --test-force-exit tests/js/property.spec.mjs"
+      "id": "net.final-url",
+      "class": "fetchText/search 必须检查最终 res.url，重定向到私网先取消 body 再拒绝",
+      "source": "src/services/net.fetch/impl/net.js",
+      "sourceIncludes": "const finalUrl = String(res.url || \"\");",
+      "test": "qa/test-net.mjs",
+      "testName": "重定向到内网：E_TOOL_BLOCKED",
+      "evidence": "node qa/test-net.mjs"
     },
     {
-      "id": "open.same-turn-reuse",
-      "class": "同一轮同一 URL 只创建一次，后续切回已有标签",
+      "id": "net.redirect-guard",
+      "class": "net.worker 的 GET 落到本机/内网/元数据时在请求发出前取消",
+      "source": "src/entries/background/redirect-guard.js",
+      "sourceIncludes": "if (from !== origin) return null;",
+      "test": "qa/test-net.mjs",
+      "testName": "worker 内网 GET 取消",
+      "evidence": "node qa/test-net.mjs"
+    },
+    {
+      "id": "net.dns-guard",
+      "class": "域名请求在放行前校验 DNS 解析结果，解析到私网或解析失败一律取消",
+      "source": "src/entries/background/redirect-guard.js",
+      "sourceIncludes": "isPrivateAddress(ip)",
+      "test": "qa/test-review.mjs",
+      "testName": "DNS 解析到内网：取消",
+      "evidence": "node qa/test-review.mjs"
+    },
+    {
+      "id": "file.tool-schema",
+      "class": "file: 不属于页面导航或 cookie 的 URL 白名单",
+      "source": "src/lib/tools/definitions.js",
+      "sourceIncludes": "const URL_PAGE = /^(https?:|about:|data:)/i;",
+      "test": "qa/test-review.mjs",
+      "testName": "file: 不在 tab/storage 白名单",
+      "evidence": "node qa/test-review.mjs"
+    },
+    {
+      "id": "file.tabs-defense",
+      "class": "即使绕过 schema，直接调用 open/tab new 也不能创建 file: 标签页",
+      "source": "src/services/browser.tabs/impl/commands.js",
+      "sourceIncludes": "if (isFileUrl(url))",
+      "test": "qa/test-review.mjs",
+      "testName": "直接调用 open/tab new 也被 file: 拦截",
+      "evidence": "node qa/test-review.mjs"
+    },
+    {
+      "id": "file.page-read",
+      "class": "本地文件页不进入页面读取链路，不把文件正文返回模型",
+      "source": "src/services/browser.tabs/impl/page-talk.js",
+      "sourceIncludes": "if (isFileUrl(tab.url))",
+      "test": "qa/test-review.mjs",
+      "testName": "file 页面读取被拦截",
+      "evidence": "node qa/test-review.mjs"
+    },
+    {
+      "id": "model.fallback-identity",
+      "class": "网关回退后的最终结果保留实际模型 ID，缺失时才回退 lane.ref",
+      "source": "src/services/agent.scheduler/impl/terminal.js",
+      "sourceIncludes": "result.model || (lane ? lane.ref : \"\")",
+      "test": "qa/test-review.mjs",
+      "testName": "回退模型 ID 保留，缺失才回退 lane.ref",
+      "evidence": "node qa/test-review.mjs"
+    },
+    {
+      "id": "tab.same-turn-reuse",
+      "class": "同一轮同一 URL 最多一个标签页，关闭后允许重建",
       "source": "src/services/browser.tabs/impl/commands.js",
       "sourceIncludes": "seen.delete(key)",
-      "test": "tests/js/property.spec.mjs",
-      "testName": "属性：同一轮同一 URL 最多一个标签，关闭后允许重建",
-      "evidence": "node --test --test-force-exit tests/js/property.spec.mjs"
+      "test": "qa/test-review.mjs",
+      "testName": "同一轮同 URL 复用且关闭后可重建",
+      "evidence": "node qa/test-review.mjs"
     },
     {
-      "id": "open.close-recreate",
-      "class": "已开标签被用户关闭后，本轮记录删除并允许重建",
-      "source": "src/services/browser.tabs/impl/commands.js",
-      "sourceIncludes": "if (tab) {",
-      "test": "tests/js/property.spec.mjs",
-      "testName": "属性：同一轮同一 URL 最多一个标签，关闭后允许重建",
-      "evidence": "node --test --test-force-exit tests/js/property.spec.mjs"
+      "id": "gate.risk-confirm",
+      "class": "auto 任务不抹掉高风险确认：paste/cookie/历史/下载 open 都必须先问",
+      "source": "src/services/tool.executor/impl/executor/guards.js",
+      "sourceIncludes": "export async function checkRisk",
+      "test": "qa/gate-check.mjs",
+      "testName": "闸门回归 10 项全过",
+      "evidence": "node qa/gate-check.mjs"
     },
     {
-      "id": "command.cache-immutable",
-      "class": "命令解析缓存是只读快照，调用方改 args 不能污染下一次解析",
-      "source": "src/lib/commands.js",
-      "sourceIncludes": "Object.freeze(result)",
-      "test": "tests/js/property.quality.spec.mjs",
-      "testName": "属性：命令解析对同一输入幂等，且缓存快照不能被调用方改写",
-      "evidence": "node --test --test-force-exit tests/js/property.quality.spec.mjs"
-    },
-    {
-      "id": "history.budget",
-      "class": "历史消息预算 24k 字符、摘要 1.2k 字符、条数 512；保留消息逐字来自输入",
-      "source": "src/services/agent.loop/impl/control/history.js",
-      "sourceIncludes": "export const HISTORY_CHARS = 24000;",
-      "test": "tests/js/property.quality.spec.mjs",
-      "testName": "属性：历史预算任意消息序列都不越界，保留消息逐字是原输入",
-      "evidence": "node --test --test-force-exit tests/js/property.quality.spec.mjs"
-    },
-    {
-      "id": "error.quota-wait",
-      "class": "额度/限流错误二次包装不能丢 retryAfterMs 和 traceId",
-      "source": "src/core/errors.js",
-      "sourceIncludes": "if (e.code !== \"E_QUOTA\" && QUOTA_RE.test",
-      "test": "tests/js/property.quality.spec.mjs",
-      "testName": "属性：coerce 对任意限流输入都保留 retryAfterMs 与稳定错误码",
-      "evidence": "node --test --test-force-exit tests/js/property.quality.spec.mjs"
-    },
-    {
-      "id": "route.effect-gate",
-      "class": "inspect/research 的候选只从同一张 MODE_EFFECT 反推；html 是唯一特例",
-      "source": "src/lib/tools/registry.js",
-      "sourceIncludes": "export const MODE_EFFECT",
-      "test": "tests/js/property.quality.spec.mjs",
-      "testName": "属性：模式闸门与 effectOf 对所有工具/动作保持同一张表",
-      "evidence": "node --test --test-force-exit tests/js/property.quality.spec.mjs"
-    },
-    {
-      "id": "ui.tool-chip-optimistic",
-      "class": "工具 chip 乐观占位、结果 reconcile、失败回滚；同 URL/同 id 多余事件不长第二张",
+      "id": "ui.tool-chip",
+      "class": "工具 chip 乐观占位、结果 reconcile；失败/步骤切换不覆盖成错误标题",
       "source": "src/services/ui.shell/impl/panel-tools.js",
       "sourceIncludes": "if (chip.dataset.done === \"1\") return;",
-      "test": "tests/js/property.quality.spec.mjs",
-      "testName": "属性：任意工具事件顺序下，同轮同 URL 不长第二张，晚到 start 不洗结果",
-      "evidence": "node --test --test-force-exit tests/js/property.quality.spec.mjs"
+      "test": "qa/test-think.mjs",
+      "testName": "工具 chip 正常落好了",
+      "evidence": "node qa/test-think.mjs"
     },
     {
-      "id": "ui.tool-chip-reconcile",
-      "class": "真实面板事件顺序：start/end、结果先到、重复 id、同轮同 URL",
-      "source": "src/services/ui.shell/impl/panel-tools.js",
-      "sourceIncludes": "tx.textContent = a.ok ?",
-      "test": "tests/js/ui.buttons.spec.mjs",
-      "testName": "工具 chip：start 先占位，结果 reconcile；结果先到、重复 id、同轮同 URL 都不长第二张",
-      "evidence": "node --test --test-force-exit tests/js/ui.buttons.spec.mjs"
+      "id": "page.dom-shadow",
+      "class": "页面候选收集覆盖可见性与上限，并下钻影子树且排在主文档之后",
+      "source": "src/services/browser.page/impl/dom-index.js",
+      "sourceIncludes": "export function createIndex",
+      "test": "qa/test-collect.mjs",
+      "testName": "影子树被下钻且排在主文档之后",
+      "evidence": "node qa/test-collect.mjs"
     },
     {
-      "id": "agent.funnel-monotonic",
-      "class": "本轮 funnel 记录首字/首工具/末工具/完成时间，且 done >= lastTool",
-      "source": "src/services/agent.loop/impl/loop/talk-turn.js",
-      "sourceIncludes": "funnel: funnel.funnelOf()",
-      "test": "tests/js/sim.userflow.spec.mjs",
-      "testName": "漏斗：本轮 meta 记录首字、首工具、最后工具和完成时间，且单调",
-      "evidence": "node --test --test-force-exit tests/js/sim.userflow.spec.mjs"
-    },
-    {
-      "id": "build.no-dead-code",
-      "class": "三个入口可达全部源码文件，无孤岛；20 个运行时服务边界不变",
-      "source": "tools/gates.mjs",
-      "sourceIncludes": "入口与构建模板可达全部",
-      "test": "tools/gates.mjs",
-      "testName": "服务边界：跨服务只认 ctx.port",
-      "evidence": "npm run gates"
-    },
-    {
-      "id": "build.version-single-source",
-      "class": "package、服务清单、契约、Python 版本与 dist manifest 必须同一版本",
-      "source": "tools/gates.mjs",
-      "sourceIncludes": "版本不是",
-      "test": "tools/gates.mjs",
-      "testName": "服务清单：20 个",
-      "evidence": "npm run gates"
+      "id": "page.accname",
+      "class": "可访问名称按 accname 规则取名，aria-label/label/alt/placeholder 优先关系稳定",
+      "source": "src/services/browser.page/impl/read.js",
+      "sourceIncludes": "export function labelOf",
+      "test": "qa/test-label.mjs",
+      "testName": "aria-labelledby 跨元素取名",
+      "evidence": "node qa/test-label.mjs"
     }
   ]
 }

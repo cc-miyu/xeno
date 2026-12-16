@@ -1,4 +1,5 @@
 import { fail } from "../../../core/index.js";
+import { isFileUrl } from "../../../lib/net.js";
 
 // 同一轮里模型可能把“打开”重复调用两次：第一次只拿到标签 id，页面还在加载，
 // 它没读正文就又 open 一次。不能靠时间窗去猜“用户是不是真的想开第二个”，
@@ -29,6 +30,7 @@ export function createCommands(b, core) {
     const a = typeof args === "string" ? { url: args } : (args || {});
     const url = String(a.url || "").trim();
     if (!url) throw fail("E_TOOL_ARGS", { message: "open 需要网址" });
+    if (isFileUrl(url)) throw fail("E_TOOL_BLOCKED", { message: "file: 本地文件页不能由模型打开：会把本机文件内容带进模型上下文" });
     // 用户说“打开”就是要看到新页；后台留着不动必须显式 active:false。
     const active = a.active !== false;
     const seen = openedOf(ctx);
@@ -76,8 +78,10 @@ export function createCommands(b, core) {
       return "切到 [" + a.id + "]";
     }
     if (a.action === "new") {
-      const t = await b.tabs.create({ url: a.url || "about:blank", active: true });
-      return "开了 [" + t.id + "] " + (a.url || "空白页");
+      const url = String(a.url || "about:blank").trim();
+      if (isFileUrl(url)) throw fail("E_TOOL_BLOCKED", { message: "file: 本地文件页不能由模型打开：会把本机文件内容带进模型上下文" });
+      const t = await b.tabs.create({ url, active: true });
+      return "开了 [" + t.id + "] " + url;
     }
     if (a.action === "close") {
       if (!a.id) throw fail("E_TOOL_ARGS", { message: "关标签页必须点明 id" });

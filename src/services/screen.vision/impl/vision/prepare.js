@@ -1,6 +1,7 @@
 import { fail } from "../../../../core/index.js";
 import { coerce } from "../../../../lib/errors/index.js";
 import { isInternal } from "../../../../lib/index.js";
+import { isFileUrl } from "../../../../lib/net.js";
 import { messageOf } from "./message.js";
 import { ocrImage, shrinkForVision } from "./image.js";
 import { readPage } from "./read.js";
@@ -15,6 +16,7 @@ export async function prepareVision(ctx, args) {
   let url = String(a.url || "");
   let tabId = a.tabId;
   let shotError = null;
+  if (isFileUrl(url)) throw fail("E_TOOL_BLOCKED", { message: "file: 本地文件页不会进入识屏/模型上下文" });
   const held = a.shotId ? ctx.shots.get(String(a.shotId)) : "";
   if (held) image = held;
   if (a.shotId) ctx.shots.delete(String(a.shotId));
@@ -29,6 +31,7 @@ export async function prepareVision(ctx, args) {
       title = title || shot.title;
       url = url || shot.url;
       tabId = tabId || shot.tabId;
+      if (isFileUrl(url)) throw fail("E_TOOL_BLOCKED", { message: "file: 本地文件页不会进入识屏/模型上下文" });
       // run 内部截的图不会交给 UI，不留在 shots 里占内存。
       ctx.shots.delete(shot.shotId);
     } catch (e) {

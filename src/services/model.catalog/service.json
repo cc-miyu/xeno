@@ -1,7 +1,7 @@
 {
   "id": "model.catalog",
   "description": "选路与线路账本：挑哪个模型、失败怎么降级；heatOf 是连发热度、perfOf 是实测时延",
-  "version": "27.3.3",
+  "version": "27.3.4",
   "provides": [
     "setOcModels",
     "ocInfo",

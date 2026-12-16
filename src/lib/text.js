@@ -48,8 +48,8 @@ export function truncate(s, cap, cursor) {
   };
 }
 
-// Firefox 内部页没有内容脚本注入；这类 URL 不等待 sendMessage，直接给结论。
-// 原来单独一个 lib/url.js 只有 4 行，和字符串工具一起收口，少一层导出。
+// Firefox 内部页与本地文件页没有可注入的页面盒；这类 URL 不等待 sendMessage，直接给结论。
+// file: 在 page-talk / screen.vision 还有更早的 E_TOOL_BLOCKED 拦截，这里再兜一层。
 export function isInternal(url) {
-  return /^(about|chrome|resource|moz-extension|view-source):/i.test(String(url || ""));
+  return /^(about|chrome|resource|moz-extension|view-source|file):/i.test(String(url || ""));
 }

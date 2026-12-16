@@ -1,15 +1,16 @@
-# Miyu 27.3.3
+# Miyu 27.3.4 · Xeno
 
 Firefox 侧栏 + 页面动作 + 本机 OpenCode。**逻辑微内核 + 20 个运行时服务**，能力调用只走窄端口，网络服务 `net.fetch` 是唯一的 Worker 隔离试点。
 
 ## 这版是什么
 
-27.0.8 修完外部审计报的 24 条问题，按结构分 6 个改造：流结束语义统一（删 `finishRequired` 开关）、wait 等待语义重写（忙循环 6721 → 2）、动作层可操作性（`isActionable`）、掩码与 blob 安全（封死扩展同源 blob）、会话与命令层、上下文成本与构建。不是逐条打补丁，`RELEASE-27.0.8.md` 里写了每条的根因。
+27.3.4 处理第二轮外部审查提出的问题：封堵 `file:` 本地文件进入模型上下文，为 `net.worker` 的 GET 增加 DNS 解析结果校验（解析到私网/失败一律取消），保留网关回退后的真实模型 ID，补回可执行的 QA/测试/契约入口，修发布总检吞掉 Ruff 失败与冷启动行数基线，并把 `clipboardRead`、`menus`、`dns` 权限同步进安全文档和审计表。
 
 - `src/core/` 只留微内核机制：注册、路由、能力、生命周期。它不是服务，不参与服务依赖图。
-- `src/lib/` 收无状态纯逻辑：schema、文本、命令解析、意图策略、工具表、动效、URL。服务可以直接 import，不再为纯函数建服务。
+- `src/lib/` 收无状态纯逻辑：schema、文本、命令解析、意图策略、工具表、动效、网络地址判定。服务可以直接 import，不再为纯函数建服务。
 - `src/services/` 只保留有生命周期、有状态、有外部副作用的运行时服务。
-- **17 个 JS 服务 + 3 个 Python 本机服务 = 20 个运行时服务。** 纯逻辑服务 `contracts`、`context.prompt`、`intent.router`、`tool.registry` 已删除，不再是“服务”。
+- **17 个 JS 服务 + 3 个 Python 本机服务 = 20 个运行时服务。**
+- 页面注入包当前实测约 48.3KB；门禁口径是软线 48KB（只提示）、硬线 96KB（阻断），不是旧文档写的 30KB。
 
 `kernel` 服务已从服务图中移除。宿主只通过 `createKernel` 启动；服务只能拿到：
 
@@ -27,21 +28,24 @@ ctx.services.browser                 // 仅有 manifest.services 声明的平台
 |---|---|---|
 | background | `store.config` `model.catalog` `transport.local` `transport.gateway` `tool.executor` `browser.tabs` `net.fetch` `screen.vision` `agent.scheduler` `agent.loop` `session.turn` `relay.client` | 一个 `createKernel`；`net.fetch` 在独立 Worker |
 | sidebar | `ui.gpu` `ui.stream` `ui.settings` `ui.shell` | 一个 `createKernel`；只碰 DOM 与展示 |
-| content | `browser.page` | 叶子 realm，注入一个页面代理；不建 registry，保持页面包 < 30KB |
+| content | `browser.page` | 叶子 realm，注入一个页面代理；不建 registry，页面包软线 48KB / 硬线 96KB |
 | local runtime | `relay.host` `runtime.cli` `runtime.deploy` | Python asyncio/CLI/部署，走本机 relay，不进 JS 能力图 |
 
-`net.fetch` 是 B 侧试点：`src/workers/net.worker.js` 在独立 Worker 里跑 `fetchText / search / postJSON`；主 realm 的 `create()` 是明确的死门，没有 Worker 时返回 `E_WORKER_DOWN`，**不会偷偷退回主线程 fetch**。
+`net.fetch` 是 B 侧试点：`src/workers/net.worker.js` 在独立 Worker 里跑 `fetchText / search / postJSON`；主 realm 的 `create()` 是明确的死门，没有 Worker 时返回 `E_WORKER_DOWN`，**不会偷偷退回主线程 fetch**。`src/entries/background/redirect-guard.js` 通过 `webRequest` + `dns` 在 worker 的 GET 落到本机/内网/元数据前取消请求。
 
 ## 快速开始
 
 ```bash
 npm ci
-npm test                 # JS 全量（525 项）
-npm run test:fast        # 核心快速回归
-node tools/gates.mjs     # 静态门 + 构建 + 可复现打包
-MIYU_RUNTIME_URL=... MIYU_XPI_URL=... npm run release:check  # 9 步发布总检：构建/测试/门禁/契约/变异/覆盖率/Python/审计/打包
-python3 -m unittest discover -s tests/py -q
+npm test                     # QA 行为回归：qa/test-*.mjs + qa/gate-check.mjs
+node tools/build.mjs
+node tools/gates.mjs         # 静态门 + 构建检查 + 可复现打包
+node tools/contracts.mjs     # 隐式契约：真实运行测试并核对源码标记
+node qa/check.mjs            # 第三方验证（需要外部 QA 工具链，见 qa/README.md）
+MIYU_RUNTIME_URL=... MIYU_XPI_URL=... npm run release:check  # 构建/QA 回归/第三方验证/门禁/契约/Ruff/审计/打包
 ```
+
+说明：`qa/check.mjs --strict`（存量 ESLint/Sonar 复杂度与安全规则告警）和 `ruff check python/`（存量 64 条 Python lint）目前不会全绿，`release:check` 会在对应步骤如实失败；QA 行为回归、构建门禁、隐式契约和审计均已全过。
 
 构建与打包：
 
@@ -50,34 +54,33 @@ node tools/build.mjs
 node tools/package.mjs
 ```
 
-产物在项目根：
+产物在项目根（版本号 27.3.4）：
 
-- `miyu-sidebar-27.0.8.xpi`
-- `miyu-runtime-27.0.8.tar.gz`
-- `miyu-27.0.8-src.tar.gz`
-- `install-27.0.8.fish` / `install-27.0.8.py`
-- `upgrade-27.0.8.fish` / `upgrade-27.0.8.py`
-- `SHA256SUMS-27.0.8`
+- `miyu-sidebar-27.3.4.xpi`
+- `miyu-runtime-27.3.4.tar.gz`
+- `miyu-27.3.4-src.tar.gz`（含 `qa/` 与 `.gate-baseline.json`，不含 `history/`、`dist/`、`node_modules/`）
+- 提供下载地址时由 `tools/package.mjs` 生成 `install-27.3.4.fish` / `install-27.3.4.py` / `upgrade-27.3.4.fish` / `upgrade-27.3.4.py`
+- `SHA256SUMS-27.3.4` 以打包输出为准
 
-安装器与包哈希以 `SHA256SUMS-27.0.8` 为准；不要拿旧版本文件改名。
+安装器与包哈希以实际打包产物为准；不要拿旧版本文件改名。
 
 ## 目录
 
 ```text
 src/core/       微内核：errors clock log bus safe service kernel capabilities worker
-src/lib/        无状态纯逻辑与命令/意图/工具表
-src/services/    17 个 JS 服务
+src/lib/        无状态纯逻辑与命令/意图/工具表/网络地址判定
+src/services/   17 个 JS 服务
 src/workers/    B 侧隔离 Worker
 src/entries/    background / content / panel 三个组合根
-contracts/      JSON 契约与样例
+contracts/      JSON 契约与样例（含 quality.json 质量作业账本）
+qa/             行为回归脚本 + 第三方验证入口
 python/         3 个本机服务 + 安装/升级模板
-tests/js/       微内核、服务、UI、工具、回归
-tools/          构建、门禁、变异、打包、归档
+tools/          构建、门禁、契约、审计、测试、打包、归档
 ```
 
 ## 已验证与未验证
 
-当前工作区实际跑过的结果写在 `QUALITY.md` 与 `EVIDENCE-27.0.8.md`。安装器不再从本机 OpenCode 配置读取密码，首次需要在侧栏「钥匙」里手填一次。没有真机 Firefox 的环境里，不会把 jsdom/Node 测试写成“Firefox 已验收”；Worker 的扩展权限、CORS、HD610 帧率、旧 OpenCode 兼容矩阵需要真机复核。
+当前工作区实际跑过的结果写在 `QUALITY.md` 与 `EVIDENCE-27.3.4.md`。安装器不再从本机 OpenCode 配置读取密码，首次需要在侧栏「钥匙」里手填一次。没有真机 Firefox 的环境里，不会把 jsdom/Node 测试写成“Firefox 已验收”；`file:` 权限边界、`dns` 守卫在真实扩展里的行为、Worker 的扩展权限、CORS、HD610 页面包时延、旧 OpenCode 兼容矩阵需要真机复核。
 
 ## 设计边界
 

@@ -1,6 +1,6 @@
 {
   "id": "runtime.cli",
-  "version": "27.3.3",
+  "version": "27.3.4",
   "provides": [
     "main"
   ],

@@ -1,4 +1,4 @@
-# Miyu 27.3.3 架构合同
+# Miyu 27.3.4 架构合同
 
 **A 是逻辑微内核，不是 seL4/QNX 那种带地址空间隔离的纯微内核。** Firefox MV2 后台只有一个常驻页，UI/DOM 必须留在页面；给 20 个服务各开 Worker 会在 Celeron G3900/4GB 上被启动和消息复制拖死。26.0.5 做的是：
 
@@ -79,7 +79,7 @@ A 是**异常级 + 生命周期级**隔离，不是地址空间级：
 
 - background 一个 `createKernel`，12 个 JS 服务。
 - sidebar 一个 `createKernel`，4 个 JS 服务。
-- content 是叶子 realm，只有一个页面代理 `browser.page`；不建 registry，保持页面包 < 30KB。
+- content 是叶子 realm，只有一个页面代理 `browser.page`；不建 registry，保持页面包软线 48KB / 硬线 96KB（27.3.3 实测 48.3KB）。
 - 跨 realm 只走 `runtime.connect` / `runtime.sendMessage`，不共享活对象。
 - Python 3 个本机服务不进 JS 能力图，只走 relay/HTTP。
 

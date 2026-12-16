@@ -1,4 +1,5 @@
 import { fail } from "../../../core/index.js";
+import { isFileUrl } from "../../../lib/net.js";
 import actions from "../../../../contracts/actions.json" with { type: "json" };
 
 const PAGE_ACTIONS = new Set(actions.page);
@@ -21,8 +22,10 @@ export function createControl(b, core) {
       return "停了 [" + t.id + "] 的加载";
     }
     if (act === "new_tab") {
-      const nt = await b.tabs.create({ url: a.url || "about:blank", active: a.active !== false });
-      return { text: "开了 [" + nt.id + "] " + (a.url || "空白页"), meta: { tabId: nt.id } };
+      const url = String(a.url || "about:blank").trim();
+      if (isFileUrl(url)) throw fail("E_TOOL_BLOCKED", { message: "file: 本地文件页不能由模型打开：会把本机文件内容带进模型上下文" });
+      const nt = await b.tabs.create({ url, active: a.active !== false });
+      return { text: "开了 [" + nt.id + "] " + url, meta: { tabId: nt.id } };
     }
     if (act === "close_tab") {
       if (!a.id) throw fail("E_TOOL_ARGS", { message: "close_tab 必须点明 id" });
@@ -59,8 +62,10 @@ export function createControl(b, core) {
       return ws.map((w) => (w.focused ? "* " : "  ") + "[" + w.id + "] " + w.tabs.length + " tabs · " + (w.type || "normal")).join("\n");
     }
     if (act === "new_window") {
-      const nw = await b.windows.create({ url: a.url || "about:blank", incognito: !!a.incognito });
-      return { text: "开了窗口 [" + nw.id + "] " + (a.url || "空白页"), meta: { windowId: nw.id } };
+      const url = String(a.url || "about:blank").trim();
+      if (isFileUrl(url)) throw fail("E_TOOL_BLOCKED", { message: "file: 本地文件页不能由模型打开：会把本机文件内容带进模型上下文" });
+      const nw = await b.windows.create({ url, incognito: !!a.incognito });
+      return { text: "开了窗口 [" + nw.id + "] " + url, meta: { windowId: nw.id } };
     }
     if (act === "close_window") {
       if (!a.id) throw fail("E_TOOL_ARGS", { message: "close_window 必须点明 id" });

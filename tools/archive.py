@@ -98,15 +98,19 @@ def source(root, out):
     pkg = json.load(open(os.path.join(root, "package.json"), encoding="utf-8"))
     version = pkg["version"]
     prefix = "miyu-" + version + "/"
-    dirs = ["src", "extension", "tools", "tests", "contracts", "python",
+    dirs = ["src", "extension", "tools", "qa", "contracts", "python",
             "bench", "lab", "prototype", "docs", "perf", ".github"]
     files = ["README.md", "ARCHITECTURE.md", "MICROKERNEL.md", "QUALITY.md",
-             "BENCHMARKS.md", "SECURITY.md", "PRECONDITIONS.md", ".gitignore", "package.json", "package-lock.json"]
+             "BENCHMARKS.md", "SECURITY.md", "PRECONDITIONS.md", ".gitignore",
+             "package.json", "package-lock.json", ".gate-baseline.json"]
     for name in ("RELEASE-" + version + ".md", "EVIDENCE-" + version + ".md"):
         p = os.path.join(root, name)
         if not os.path.isfile(p):
             raise SystemExit("source archive missing " + name)
         files.append(name)
+    for required in ("qa/check.mjs", "qa/test-net.mjs", ".gate-baseline.json"):
+        if not os.path.isfile(os.path.join(root, required)):
+            raise SystemExit("source archive missing " + required)
 
     def norm(ti):
         if "__pycache__" in ti.name or ti.name.endswith(".pyc"):
@@ -124,14 +128,16 @@ def source(root, out):
     def add_path(t, path, arcname):
         if os.path.isdir(path):
             for base, subdirs, names in os.walk(path):
-                subdirs[:] = sorted(d for d in subdirs if d != "__pycache__")
+                subdirs[:] = sorted(d for d in subdirs if d not in ("__pycache__", "node_modules"))
                 rel = os.path.relpath(base, root)
                 arc = prefix + rel
                 if arc not in added:
                     added.add(arc)
                     t.add(base, arcname=arc, filter=norm, recursive=False)
                 for n in sorted(names):
-                    if n.endswith(".pyc"):
+                    if n.endswith(".pyc") or n == ".DS_Store":
+                        continue
+                    if os.path.islink(os.path.join(base, n)):
                         continue
                     p = os.path.join(base, n)
                     relp = os.path.relpath(p, root)

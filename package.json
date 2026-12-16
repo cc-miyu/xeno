@@ -1,9 +1,9 @@
 {
   "name": "miyu-sidebar",
-  "version": "27.3.3",
+  "version": "27.3.4",
   "private": true,
   "type": "module",
-  "description": "Miyu 侧栏 26.0.2：逻辑微内核 + 20 个运行时服务 + net.fetch Worker 隔离 + 本机运行时。",
+  "description": "Miyu / Xeno 侧栏 27.3.4：逻辑微内核 + 20 个运行时服务 + net.fetch Worker 隔离 + 本机运行时。",
   "scripts": {
     "build": "node tools/build.mjs",
     "gates": "node tools/gates.mjs",
@@ -19,7 +19,9 @@
     "release:check": "node tools/release-check.mjs",
     "qa": "node qa/check.mjs",
     "qa:strict": "node qa/check.mjs --strict",
-    "qa:json": "node qa/check.mjs --json"
+    "qa:json": "node qa/check.mjs --json",
+    "test": "node tools/test.mjs",
+    "test:fast": "node tools/test.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

@@ -46,13 +46,36 @@ function privateV6(host) {
   return false;
 }
 
+const stripHost = (value) => String(value || "").replace(/^\[|\]$/g, "").replace(/\.+$/, "").toLowerCase();
+
+// 已解析出的单个 IP（A/AAAA）是否属于本机/内网；格式不认识也按内网 fail-closed。
+export function isPrivateAddress(input) {
+  const h = stripHost(input);
+  if (!h) return true;
+  if (h.includes(":")) return privateV6(h);
+  const m = V4.exec(h);
+  if (!m) return true;
+  if (Number(m[1]) > 255 || Number(m[2]) > 255 || Number(m[3]) > 255 || Number(m[4]) > 255) return true;
+  return privateV4(h);
+}
+
+export function isIpLiteral(input) {
+  const h = stripHost(input);
+  return V4.test(h) || h.includes(":");
+}
+
 export function isPrivateHost(input) {
   try {
     const u = new URL(String(input));
     if (u.protocol !== "http:" && u.protocol !== "https:") return true;
-    const h = u.hostname.replace(/^\[|\]$/g, "").replace(/\.+$/, "").toLowerCase();
+    const h = stripHost(u.hostname);
     if (!h) return true;
     if (h === "localhost" || h.endsWith(".localhost")) return true;
     return h.includes(":") ? privateV6(h) : privateV4(h);
   } catch (e) { return true; }
+}
+
+// file: 本地文件页既不能由模型打开，也不能进入页面读取/截图上下文。
+export function isFileUrl(input) {
+  try { return new URL(String(input)).protocol === "file:"; } catch (e) { return false; }
 }

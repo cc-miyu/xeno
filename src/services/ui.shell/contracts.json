@@ -1,6 +1,6 @@
 {
   "id": "ui.shell",
-  "version": "27.3.3",
+  "version": "27.3.4",
   "envelope": {
     "args": "array",
     "returns": "any",

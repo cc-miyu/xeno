@@ -18,13 +18,13 @@ const need = (miss, text) => (miss ? { block: "E_TOOL_ARGS", text } : null);
 // 被策略拦下则不许换参数重试——报成 E_TOOL_ARGS 等于教模型绕过。
 const blocked = (miss, text) => (miss ? { block: "E_TOOL_BLOCKED", text } : null);
 
-// 地址白名单只在这里声明一次。以前五处各写一份字面量，browser_open 只放行
-// http(s)、act/tab 的 new 却放行 file:/data:，读代码的人会以为是漏网。
-// 分两档：能取内容的只认网络页；能导航的按浏览器实际能开的页面算。
+// 地址白名单只在这里声明一次。能取内容的只认 http(s)；能导航的允许
+// http(s)/about/data（data 用于 browser_html 渲染的隔离页）。file: 一律不
+// 允许：本地文件页可能把本机文件内容带进模型上下文，页面读取/截图层还会再拦一次。
 const URL_HTTP = /^https?:\/\//i;
-const URL_PAGE = /^(https?:|about:|file:|data:)/i;
-// cookie 属于“某个页面”，data: 没有稳定的 origin，不该拿来查 cookie。
-const URL_COOKIE = /^(https?:|file:|about:)/i;
+const URL_PAGE = /^(https?:|about:|data:)/i;
+// cookie 属于“某个页面”，data: 没有稳定的 origin，也不允许本地文件 origin。
+const URL_COOKIE = /^(https?:|about:)/i;
 
 // 本机与内网地址的规则只在 lib/net.js 声明一次，工具前置校验与实际网络层共用。
 export const TOOLS = dict({
