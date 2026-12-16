@@ -12,6 +12,8 @@ export function createEditActions(dom, withDiff) {
   function check(args, want) {
     const el = targetOf(args);
     if (el.tagName !== "INPUT" || !["checkbox", "radio"].includes(String(el.type || ""))) throw fail("E_TOOL_FAIL", { message: "这不是 checkbox/radio" });
+    // disabled 控件的 el.click() 是规范级 no-op；不先拦住就会回“勾上了”的假成功。
+    if (!isActionable(el)) throw blocked(el);
     // 单选框没有“取消”语义：勾上 ok，试图取消会静默点成别的选项，应该明确拒绝。
     if (!want && String(el.type || "") === "radio" && el.checked) {
       throw fail("E_TOOL_FAIL", { message: "单选框不能取消；要换选项请直接勾另一个 radio" });

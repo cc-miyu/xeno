@@ -2,7 +2,7 @@ import { createKernel, defineService, createClock } from "../src/core/index.js";
 
 const M = (id, requires, create) => ({
   manifest: {
-    id, version: "27.3.12", provides: ["ping"], requires,
+    id, version: "27.3.13", provides: ["ping"], requires,
     grants: Object.fromEntries((requires || []).map((dep) => [dep, ["ping"]])),
     services: [],
   },
@@ -25,7 +25,7 @@ let sink = 0;
 for (let i = 0; i < n; i += 1) sink += api.ping();
 const ms = performance.now() - t0;
 console.log(JSON.stringify({
-  bench: "host.facade", version: "27.3.12", calls: n,
+  bench: "host.facade", version: "27.3.13", calls: n,
   ms: Number(ms.toFixed(1)),
   opsPerSec: Math.round((n / ms) * 1000),
   sink,

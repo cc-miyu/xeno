@@ -1,6 +1,6 @@
 {
   "id": "agent.scheduler",
-  "version": "27.3.12",
+  "version": "27.3.13",
   "envelope": {
     "args": "array",
     "returns": "any",
