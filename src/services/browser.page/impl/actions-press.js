@@ -1,10 +1,22 @@
 import { later } from "../../../core/index.js";
-import { isEditable, isEditHost, isSecretField } from "./read.js";
+import { isEditable, isEditHost, isSecretField, isShown, isActionable } from "./read.js";
 import { boxText, boxSaid } from "./actions-common.js";
 
 // 按键动作族。现在只有 press，但 press 本身要判三件事——焦点在不在框上、
 // 这个框天生单行还是多行、按完到底发出去没有——塞回装配点会让那一族变胖，
 // 这一族也读不出自己的边界。
+// 能接收文字的框：文本类 input、textarea、contenteditable 宿主。
+// 复选框/按钮/隐藏域不算，禁用与连不上的也不算。
+const NON_TEXT_INPUT = new Set(["checkbox", "radio", "submit", "button", "reset", "file", "image", "hidden", "range", "color"]);
+function editableBoxes(d) {
+  return Array.from(d.querySelectorAll("input, textarea, [contenteditable]")).filter((el) => {
+    if (!isShown(el, false) || !isActionable(el)) return false;
+    if (el.localName === "input") return !NON_TEXT_INPUT.has(String(el.type || "text").toLowerCase());
+    if (el.localName === "textarea") return true;
+    return isEditHost(el);
+  });
+}
+
 export function createPress({ d, w, withDiff }) {
   // 回车在页面里的含义分两种，而且同一个键在不同框里意思不一样：
   // 单行 input 在 form 里 = 提交；多行 textarea / contenteditable = 换行；
@@ -18,7 +30,7 @@ export function createPress({ d, w, withDiff }) {
     let auto = false;
     // read 完直接 press 时焦点常在页面空白，Enter 打不到任何东西；只有一个编辑框就把焦点放上去。
     if (key === "Enter" && !(isEditable(at) || at.tagName === "INPUT" || at.tagName === "TEXTAREA")) {
-      const boxes = Array.from(d.querySelectorAll("[contenteditable]")).filter(isEditHost);
+      const boxes = editableBoxes(d);
       if (boxes.length === 1) { at = boxes[0]; at.focus({ preventScroll: true }); auto = true; }
     }
     const was = boxText(at);
