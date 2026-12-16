@@ -1,6 +1,6 @@
 ---
 name: xeno-quality-review
-description: 用顶级开源工具组合对 cc-miyu/xeno 做代码审查、质量审计或发布前检查；覆盖 web-ext lint、ESLint+sonarjs/no-unsanitized、tsc checkJs、jscpd、madge、ruff、vulture。当用户要求审查、查问题、质量把关或验证 27.3.4 修复时使用。只输出证据、影响、优先级和修复建议，不直接改代码、不修改测试或门禁预期。
+description: 用顶级开源工具组合对 cc-miyu/xeno 做代码审查、质量审计或发布前检查；覆盖 web-ext lint、ESLint+sonarjs/no-unsanitized、tsc checkJs、jscpd、madge、ruff、vulture。当用户要求审查、查问题、质量把关或验证 27.3.5 修复时使用。只输出证据、影响、优先级和修复建议，不直接改代码、不修改测试或门禁预期。
 ---
 
 # Xeno 开源工具组合审查
@@ -43,7 +43,7 @@ node qa/check.mjs --json
 
 若 `ruff` / `vulture` 已安装就运行，未安装要在报告里明确“未运行”，不能把未运行写成通过；已安装但失败不得吞掉。`qa/check.mjs --strict` 和 Ruff 目前包含已知存量 lint 告警，报告要区分“本次改动引入”和“存量”。
 
-## 27.3.4 重点核查面
+## 27.3.5 重点核查面
 
 1. `file:` 本地文件隔离：`browser_tab` / `browser_act` / `browser_storage` 白名单、`open` / `tab new` / `new_tab` / `new_window` 执行层、`page-talk`、`screen.vision`、`isInternal`。
 2. 网络 SSRF：`src/lib/net.js` 的 `isPrivateHost` / `isPrivateAddress`；`net.fetch` 初始 URL、最终 `res.url`；`redirect-guard` 的 worker GET、origin 匹配、字面量私网、DNS 解析结果、私网 mixed、空结果/失败 fail-closed、`dns` 权限。
@@ -51,6 +51,9 @@ node qa/check.mjs --json
 4. QA/发布链路：`qa/`、`.gate-baseline.json`、`contracts/quality.json` 的 source/test 路径与源码包归档；`release-check.mjs` 的 Ruff 分支、测试步骤、失败透传。
 5. 权限审计一致性：`tools/build.mjs` manifest 权限与 `tools/audit.mjs` EXPECTED、`SECURITY.md` 的 `clipboardRead` / `menus` / `dns` / `webRequestBlocking`。
 6. 安全不变量：`clipboardRead` 读取必须确认；不得恢复 `eval`；不得通过改测试、放宽门禁、关闭 fail-closed 来让结果变绿。
+7. QA strict：`qa/check.mjs --strict` 缺少 dist/QA 工具/ESLint/Sonar 配置或输出无法解析时必须计入 `fail`，脚本或解析器抛错也必须非零退出；`--json` 的 `failures` 与实际一致。
+8. 网络守卫 fail-closed：`src/entries/background.js` 的 `createSpawner` 必须传 `allowWorker: Boolean(netGuard)`；guard 缺失时 `spawn()` 不能创建 `net.worker`。
+9. 点击新标签页：`src/services/browser.tabs/impl/click-tabs.js` 仅对可能新开页的点击/回车/提交动作观测 tabs；单个新页切前台并等待加载后注入 `【新标签页】` 回执与 `meta.tabId/newTabs`；多个新页只列清单不自动切；只读动作零额外 tabs 查询；不得绕过 core clock 直接计时。
 
 ## 输出格式
 

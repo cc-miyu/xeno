@@ -1,6 +1,6 @@
 {
   "id": "runtime.deploy",
-  "version": "27.3.4",
+  "version": "27.3.5",
   "provides": [
     "install",
     "summary"

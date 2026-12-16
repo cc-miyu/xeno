@@ -1,7 +1,7 @@
 {
   "id": "tool.executor",
   "description": "工具执行外壳：参数校验→效果闸门→确认→真调用→错误归类",
-  "version": "27.3.4",
+  "version": "27.3.5",
   "provides": [
     "run",
     "history",

@@ -1,4 +1,4 @@
-# Miyu 27.3.4 · Xeno 质量手册
+# Miyu 27.3.5 · Xeno 质量手册
 
 ## 不变量
 
@@ -62,15 +62,15 @@
 
 ## 测试
 
-- 行为回归：`npm test`（等同 `node tools/test.mjs`），依次跑 `qa/test-*.mjs` 13 个脚本 + `qa/gate-check.mjs` = 14 个脚本，全过才退出 0。
-- 覆盖主题：网络/重定向/DNS、file 本地文件隔离、回退模型 ID、剪贴板确认、标签复用、命令快照、页面收集/标签/等待/动作、模型换线与多号、思考块/提示词、工具风险闸门。
+- 行为回归：`npm test`（等同 `node tools/test.mjs`），依次跑 `qa/test-*.mjs` 16 个脚本 + `qa/gate-check.mjs` = 17 个脚本，全过才退出 0。
+- 覆盖主题：网络/重定向/DNS、file 本地文件隔离、回退模型 ID、剪贴板确认、QA strict 缺工具/解析失败 fail-closed、guard 缺失不启动 Worker、点击新开标签页识别/切页/回执、标签复用、命令快照、页面收集/标签/等待/动作、模型换线与多号、思考块/提示词、工具风险闸门。
 - 旧的 `tests/js` 66 个 spec 与 `tests/py` 47 项 Python 单测已在 2026-12-14 移除，不再存在；现在没有 Python 单测套件，Python 只做编译检查与 ruff 静态检查。
 - 隐式契约：`node tools/contracts.mjs`，13 组全部真实运行对应测试脚本并核对源码标记，不再只检查测试名称字符串。
 - 第三方验证：`node qa/check.mjs`（需要外部 QA 工具链，路径见 `qa/README.md`）；`--strict` 还包含存量 ESLint/Sonar 复杂度与安全规则告警，当前不会全绿，输出即实情。
 - 发布总检：`MIYU_RUNTIME_URL=... MIYU_XPI_URL=... npm run release:check`，8 步（构建、QA 回归、第三方验证、静态门禁、隐式契约、Ruff、安全/重复审计、构建并打包），失败即停；Ruff 已安装但报错会失败，未安装才跳过。
 - 质量契约账本：`contracts/quality.json` 的 source/test 路径都为当前存在文件，版本戳随包版本由 gates 校验。
 
-具体数字、命令输出和包哈希写进 `EVIDENCE-27.3.4.md`，不以“应该通过”代替实测。
+具体数字、命令输出和包哈希写进 `EVIDENCE-27.3.5.md`，不以“应该通过”代替实测。
 
 ## 未验证边界
 

@@ -1,6 +1,6 @@
 # Copilot 仓库指令 · cc-miyu/xeno
 
-本仓库是 Firefox 扩展 Xeno（历史名 Miyu），当前版本 27.3.4，逻辑微内核 + 20 个运行时服务 + `net.fetch` Worker 隔离。
+本仓库是 Firefox 扩展 Xeno（历史名 Miyu），当前版本 27.3.5，逻辑微内核 + 20 个运行时服务 + `net.fetch` Worker 隔离。
 
 ## 先加载技能
 
