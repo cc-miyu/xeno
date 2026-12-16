@@ -16,6 +16,18 @@ function read(el) {
   return { secret, raw };
 }
 
+// 敏感框只拿不可逆指纹比“变没变”：只比长度会把同长度换密当成没变；
+// 指纹只留在内存快照里，不写进回执。
+function keyOf(r) {
+  if (!r.secret) return r.raw;
+  let h = 0x811c9dc5;
+  for (let i = 0; i < r.raw.length; i += 1) {
+    h ^= r.raw.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return "##" + r.raw.length + ":" + (h >>> 0).toString(36);
+}
+
 export function makeFieldWatch(d) {
   const fields = () => {
     try { return d.querySelectorAll(FIELD_SEL); } catch (e) { return []; }
@@ -25,7 +37,7 @@ export function makeFieldWatch(d) {
     const m = new Map();
     for (const el of fields()) {
       const r = read(el);
-      m.set(el, r.secret ? "##" + r.raw.length : r.raw);
+      m.set(el, keyOf(r));
     }
     return m;
   }
@@ -35,7 +47,7 @@ export function makeFieldWatch(d) {
       if (rows.length >= cap) return rows;
       if (!before.has(el)) continue;
       const r = read(el);
-      const now = r.secret ? "##" + r.raw.length : r.raw;
+      const now = keyOf(r);
       if (now === before.get(el)) continue;
       const who = el.getAttribute("aria-label") || el.getAttribute("placeholder") || el.name || el.tagName.toLowerCase();
       const shown = r.secret ? (r.raw ? "已修改（不回读）" : "已清空") : (r.raw ? "→ " + String(r.raw).slice(0, 40) : "已清空");

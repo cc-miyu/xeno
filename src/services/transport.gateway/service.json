@@ -1,7 +1,7 @@
 {
   "id": "transport.gateway",
   "description": "云端线路：把一轮请求发给各家 provider，处理 SSE 分片、降级与重试",
-  "version": "27.3.9",
+  "version": "27.3.10",
   "provides": [
     "call",
     "warm",
