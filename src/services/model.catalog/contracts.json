@@ -1,6 +1,6 @@
 {
   "id": "model.catalog",
-  "version": "27.3.7",
+  "version": "27.3.8",
   "envelope": {
     "args": "array",
     "returns": "any",

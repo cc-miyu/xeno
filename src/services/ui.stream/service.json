@@ -1,7 +1,7 @@
 {
   "id": "ui.stream",
   "description": "流式落屏：token 片段合并成帧再写 DOM，40ms 一帧，正文有硬上限",
-  "version": "27.3.7",
+  "version": "27.3.8",
   "provides": [
     "createStream"
   ],

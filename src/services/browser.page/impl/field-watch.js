@@ -1,4 +1,4 @@
-import { isEditable } from "./read.js";
+import { isEditable, isSecretField } from "./read.js";
 
 // 输入框取值的观测。
 //
@@ -11,7 +11,7 @@ import { isEditable } from "./read.js";
 const FIELD_SEL = "input,textarea,[contenteditable]";
 
 function read(el) {
-  const secret = el.tagName === "INPUT" && String(el.type || "").toLowerCase() === "password";
+  const secret = isSecretField(el);
   const raw = isEditable(el) ? (el.textContent || "") : String(el.value == null ? "" : el.value);
   return { secret, raw };
 }
@@ -38,7 +38,8 @@ export function makeFieldWatch(d) {
       const now = r.secret ? "##" + r.raw.length : r.raw;
       if (now === before.get(el)) continue;
       const who = el.getAttribute("aria-label") || el.getAttribute("placeholder") || el.name || el.tagName.toLowerCase();
-      rows.push("框「" + String(who).slice(0, 24) + "」" + (r.raw ? "→ " + String(r.raw).slice(0, 40) : "已清空"));
+      const shown = r.secret ? (r.raw ? "已修改（不回读）" : "已清空") : (r.raw ? "→ " + String(r.raw).slice(0, 40) : "已清空");
+      rows.push("框「" + String(who).slice(0, 24) + "」" + shown);
     }
     return rows;
   }
