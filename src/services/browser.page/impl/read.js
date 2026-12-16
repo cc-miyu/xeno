@@ -166,8 +166,12 @@ function byNativeLabel(el, seen) {
     const t = visibleText(wrap, seen);
     if (t) return t;
   }
-  // input 的 value 是它自己的内容（submit / button / reset 尤其如此）。
-  if (tag === "input" && String(el.type || "").toLowerCase() !== "password") return normName(el.value);
+  // 只有按钮类 input 的 value 才是可访问名；普通输入框里是用户输入的内容，
+  // 敏感框里更是凭据，都不能当名字读出来。
+  if (tag === "input" && !isSecretField(el)) {
+    const ty = String(el.type || "text").toLowerCase();
+    if (ty === "submit" || ty === "button" || ty === "reset") return normName(el.value);
+  }
   return "";
 }
 
@@ -181,7 +185,9 @@ export function labelOf(el, seen) {
   if (aria) return cutName(aria);
   const native = byNativeLabel(el, seen);
   if (native) return cutName(native);
-  const content = visibleText(el, seen);
+  // 敏感框的“内容”就是它的值（textarea 的 textContent 也一样），不能当名字读。
+  const secret = isSecretField(el);
+  const content = secret ? "" : visibleText(el, seen);
   if (content) return cutName(content);
   const title = normName(el.getAttribute("title"));
   if (title) return cutName(title);
@@ -189,8 +195,8 @@ export function labelOf(el, seen) {
   // 但搜索框常常只有它，走完 2F 仍为空时兜底用。
   const ph = normName(el.getAttribute("placeholder") || el.getAttribute("data-placeholder"));
   if (ph) return cutName(ph);
-  // 密码框最多给固定标签，绝不回退到 el.value。
-  if (String(el.type || "").toLowerCase() === "password") return "密码框";
+  // 敏感框最多给固定标签，绝不回退到 el.value。
+  if (secret) return String(el.type || "").toLowerCase() === "password" ? "密码框" : "敏感输入框";
   return cutName(el.name);
 }
 
