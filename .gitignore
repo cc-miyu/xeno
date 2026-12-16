@@ -1,0 +1,11 @@
+node_modules/
+dist/
+ui-design-runs/
+history/
+__pycache__/
+*.pyc
+--help
+.shot*.mjs
+.uiaudit.mjs
+perf/*.log
+.verify-state.json

@@ -1,0 +1,520 @@
+{
+  "version": 1,
+  "tool": "miyu",
+  "usage": "read | wait --text/--selector | click n|--by_text | type n|--by_text 字 enter | press 键 | scroll 四向 | back | open 网址 | tab list|switch|new|close | html | fetch 网址 | search 词 | act 动作 | query kind | storage area action | clip read|write | data kind action",
+  "verbs": [
+    {
+      "verb": "read",
+      "tool": "browser_read"
+    },
+    {
+      "verb": "wait",
+      "tool": "browser_wait"
+    },
+    {
+      "verb": "click",
+      "tool": "browser_click"
+    },
+    {
+      "verb": "type",
+      "tool": "browser_type"
+    },
+    {
+      "verb": "press",
+      "tool": "browser_press"
+    },
+    {
+      "verb": "scroll",
+      "tool": "browser_scroll"
+    },
+    {
+      "verb": "back",
+      "tool": "browser_back"
+    },
+    {
+      "verb": "open",
+      "tool": "browser_open"
+    },
+    {
+      "verb": "tab",
+      "tool": "browser_tab"
+    },
+    {
+      "verb": "html",
+      "tool": "browser_html"
+    },
+    {
+      "verb": "fetch",
+      "tool": "browser_fetch"
+    },
+    {
+      "verb": "search",
+      "tool": "browser_search"
+    },
+    {
+      "verb": "act",
+      "tool": "browser_act"
+    },
+    {
+      "verb": "query",
+      "tool": "browser_query"
+    },
+    {
+      "verb": "storage",
+      "tool": "browser_storage"
+    },
+    {
+      "verb": "clip",
+      "tool": "browser_clip"
+    },
+    {
+      "verb": "data",
+      "tool": "browser_data"
+    }
+  ],
+  "fixtures": [
+    {
+      "cmd": "read",
+      "expect": {
+        "name": "browser_read",
+        "args": {}
+      }
+    },
+    {
+      "cmd": "read 1200",
+      "expect": {
+        "name": "browser_read",
+        "args": {
+          "max_chars": 1200
+        }
+      }
+    },
+    {
+      "cmd": "read 800 cursor=900",
+      "expect": {
+        "name": "browser_read",
+        "args": {
+          "max_chars": 800,
+          "cursor": 900
+        }
+      }
+    },
+    {
+      "cmd": "click 12",
+      "expect": {
+        "name": "browser_click",
+        "args": {
+          "idx": 12
+        }
+      }
+    },
+    {
+      "cmd": "click",
+      "expectError": true
+    },
+    {
+      "cmd": "click abc",
+      "expectError": true
+    },
+    {
+      "cmd": "type 3 你好",
+      "expect": {
+        "name": "browser_type",
+        "args": {
+          "idx": 3,
+          "text": "你好",
+          "submit": false
+        }
+      }
+    },
+    {
+      "cmd": "type 3 hello world",
+      "expect": {
+        "name": "browser_type",
+        "args": {
+          "idx": 3,
+          "text": "hello world",
+          "submit": false
+        }
+      }
+    },
+    {
+      "cmd": "type 3 你好 enter",
+      "expect": {
+        "name": "browser_type",
+        "args": {
+          "idx": 3,
+          "text": "你好",
+          "submit": true
+        }
+      }
+    },
+    {
+      "cmd": "type 3",
+      "expect": {
+        "name": "browser_type",
+        "args": {
+          "text": "3",
+          "submit": false
+        }
+      }
+    },
+    {
+      "cmd": "press Enter",
+      "expect": {
+        "name": "browser_press",
+        "args": {
+          "key": "Enter"
+        }
+      }
+    },
+    {
+      "cmd": "press",
+      "expectError": true
+    },
+    {
+      "cmd": "scroll",
+      "expect": {
+        "name": "browser_scroll",
+        "args": {
+          "direction": "down"
+        }
+      }
+    },
+    {
+      "cmd": "scroll up 2",
+      "expect": {
+        "name": "browser_scroll",
+        "args": {
+          "direction": "up",
+          "pages": 2
+        }
+      }
+    },
+    {
+      "cmd": "scroll sideways",
+      "expectError": true
+    },
+    {
+      "cmd": "back",
+      "expect": {
+        "name": "browser_back",
+        "args": {}
+      }
+    },
+    {
+      "cmd": "open https://example.com",
+      "expect": {
+        "name": "browser_open",
+        "args": {
+          "url": "https://example.com",
+          "active": true
+        }
+      }
+    },
+    {
+      "cmd": "open",
+      "expectError": true
+    },
+    {
+      "cmd": "tab list",
+      "expect": {
+        "name": "browser_tab",
+        "args": {
+          "action": "list"
+        }
+      }
+    },
+    {
+      "cmd": "tab",
+      "expect": {
+        "name": "browser_tab",
+        "args": {
+          "action": "list"
+        }
+      }
+    },
+    {
+      "cmd": "tab switch 4",
+      "expect": {
+        "name": "browser_tab",
+        "args": {
+          "action": "switch",
+          "id": 4
+        }
+      }
+    },
+    {
+      "cmd": "tab new https://example.com",
+      "expect": {
+        "name": "browser_tab",
+        "args": {
+          "action": "new",
+          "url": "https://example.com"
+        }
+      }
+    },
+    {
+      "cmd": "tab close 7",
+      "expect": {
+        "name": "browser_tab",
+        "args": {
+          "action": "close",
+          "id": 7
+        }
+      }
+    },
+    {
+      "cmd": "tab dance",
+      "expectError": true
+    },
+    {
+      "cmd": "html",
+      "body": "<b>hi</b>",
+      "expect": {
+        "name": "browser_html",
+        "args": {
+          "html": "<b>hi</b>"
+        }
+      }
+    },
+    {
+      "cmd": "html",
+      "expectError": true
+    },
+    {
+      "cmd": "fetch https://example.com",
+      "expect": {
+        "name": "browser_fetch",
+        "args": {
+          "url": "https://example.com"
+        }
+      }
+    },
+    {
+      "cmd": "fetch https://example.com 900 cursor=40",
+      "expect": {
+        "name": "browser_fetch",
+        "args": {
+          "url": "https://example.com",
+          "max_chars": 900,
+          "cursor": 40
+        }
+      }
+    },
+    {
+      "cmd": "fetch",
+      "expectError": true
+    },
+    {
+      "cmd": "search 芜湖 天气",
+      "expect": {
+        "name": "browser_search",
+        "args": {
+          "query": "芜湖 天气"
+        }
+      }
+    },
+    {
+      "cmd": "search",
+      "expectError": true
+    },
+    {
+      "cmd": "open \"https://example.com/a b\"",
+      "expect": {
+        "name": "browser_open",
+        "args": {
+          "url": "https://example.com/a b",
+          "active": true
+        }
+      }
+    },
+    {
+      "cmd": "",
+      "expectError": true
+    },
+    {
+      "cmd": "unknownverb x",
+      "expectError": true
+    },
+    {
+      "cmd": "act click 12",
+      "expect": {
+        "name": "browser_act",
+        "args": {
+          "action": "click",
+          "idx": 12
+        }
+      }
+    },
+    {
+      "cmd": "act hover by_text=登录",
+      "expect": {
+        "name": "browser_act",
+        "args": {
+          "action": "hover",
+          "by_text": "登录"
+        }
+      }
+    },
+    {
+      "cmd": "act back",
+      "expect": {
+        "name": "browser_act",
+        "args": {
+          "action": "back"
+        }
+      }
+    },
+    {
+      "cmd": "act click",
+      "expectError": true
+    },
+    {
+      "cmd": "query text",
+      "expect": {
+        "name": "browser_query",
+        "args": {
+          "kind": "text"
+        }
+      }
+    },
+    {
+      "cmd": "query attrs selector=.item attr=href",
+      "expect": {
+        "name": "browser_query",
+        "args": {
+          "kind": "attrs",
+          "selector": ".item",
+          "attr": "href"
+        }
+      }
+    },
+    {
+      "cmd": "storage cookie list",
+      "expect": {
+        "name": "browser_storage",
+        "args": {
+          "area": "cookie",
+          "action": "list"
+        }
+      }
+    },
+    {
+      "cmd": "storage local set key=foo value=bar",
+      "expect": {
+        "name": "browser_storage",
+        "args": {
+          "area": "local",
+          "action": "set",
+          "key": "foo",
+          "value": "bar"
+        }
+      }
+    },
+    {
+      "cmd": "clip write 你好",
+      "expect": {
+        "name": "browser_clip",
+        "args": {
+          "action": "write",
+          "text": "你好"
+        }
+      }
+    },
+    {
+      "cmd": "clip read",
+      "expect": {
+        "name": "browser_clip",
+        "args": {
+          "action": "read"
+        }
+      }
+    },
+    {
+      "cmd": "data downloads list",
+      "expect": {
+        "name": "browser_data",
+        "args": {
+          "kind": "downloads",
+          "action": "list"
+        }
+      }
+    },
+    {
+      "cmd": "data downloads search query=报告",
+      "expect": {
+        "name": "browser_data",
+        "args": {
+          "kind": "downloads",
+          "action": "search",
+          "query": "报告"
+        }
+      }
+    },
+    {
+      "cmd": "data history search query=芜湖",
+      "expect": {
+        "name": "browser_data",
+        "args": {
+          "kind": "history",
+          "action": "search",
+          "query": "芜湖"
+        }
+      }
+    },
+    {
+      "cmd": "act click_at x=100 y=50",
+      "expect": {
+        "name": "browser_act",
+        "args": {
+          "action": "click_at",
+          "x": "100",
+          "y": "50"
+        }
+      }
+    },
+    {
+      "cmd": "read --compact",
+      "expect": {
+        "name": "browser_read",
+        "args": {
+          "compact": true
+        }
+      }
+    },
+    {
+      "cmd": "read --compact --max-chars 1200",
+      "expect": {
+        "name": "browser_read",
+        "args": {
+          "compact": true,
+          "max_chars": 1200
+        }
+      }
+    },
+    {
+      "cmd": "wait --text 加载完成 --timeout 5s",
+      "expect": {
+        "name": "browser_wait",
+        "args": {
+          "text": "加载完成",
+          "timeout_ms": 5000
+        }
+      }
+    },
+    {
+      "cmd": "wait --selector #result",
+      "expect": {
+        "name": "browser_wait",
+        "args": {
+          "selector": "#result"
+        }
+      }
+    },
+    {
+      "cmd": "wait --timeout 3s",
+      "expectError": true
+    }
+  ]
+}

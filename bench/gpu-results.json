@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-10T01:58:31.433Z",
+  "note": "Node 模拟 DOM，不是 Firefox + HD610 真机",
+  "cycles": 50000,
+  "ms": 59.4,
+  "perCycleUs": 1.2,
+  "layerBudget": 8,
+  "hintedAt2000": 8
+}

@@ -1,0 +1,38 @@
+{
+  "id": "model.catalog",
+  "description": "选路与线路账本：挑哪个模型、失败怎么降级；heatOf 是连发热度、perfOf 是实测时延",
+  "version": "27.3.0",
+  "provides": [
+    "setOcModels",
+    "ocInfo",
+    "clearOcModels",
+    "view",
+    "snapshot",
+    "find",
+    "label",
+    "markBad",
+    "markOk",
+    "markLatency",
+    "perfOf",
+    "clearHealth",
+    "heatOf",
+    "rotateKey",
+    "route",
+    "usable",
+    "pruneLanes",
+    "pick",
+    "candidateSet",
+    "next",
+    "visionCandidates"
+  ],
+  "requires": [
+    "store.config"
+  ],
+  "grants": {
+    "store.config": [
+      "ENDPOINT",
+      "OC_BASE"
+    ]
+  },
+  "services": []
+}

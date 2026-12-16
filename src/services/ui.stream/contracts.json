@@ -1,0 +1,15 @@
+{
+  "id": "ui.stream",
+  "version": "27.3.0",
+  "envelope": {
+    "args": "array",
+    "returns": "any",
+    "maxArgsBytes": 65536
+  },
+  "ops": {
+    "createStream": {
+      "args": "array",
+      "returns": "any"
+    }
+  }
+}

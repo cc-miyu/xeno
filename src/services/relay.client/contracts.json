@@ -1,0 +1,27 @@
+{
+  "id": "relay.client",
+  "version": "27.3.0",
+  "envelope": {
+    "args": "array",
+    "returns": "any",
+    "maxArgsBytes": 65536
+  },
+  "ops": {
+    "start": {
+      "args": "array",
+      "returns": "any"
+    },
+    "stop": {
+      "args": "array",
+      "returns": "any"
+    },
+    "state": {
+      "args": "array",
+      "returns": "any"
+    },
+    "status": {
+      "args": "array",
+      "returns": "any"
+    }
+  }
+}

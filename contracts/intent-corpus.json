@@ -1,0 +1,428 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "text": "读一下这一页",
+      "mode": "inspect",
+      "want": [
+        "read"
+      ]
+    },
+    {
+      "text": "帮我看看这页讲了什么",
+      "mode": "inspect",
+      "want": [
+        "read"
+      ]
+    },
+    {
+      "text": "点击第 3 个按钮",
+      "mode": "act",
+      "want": [
+        "click"
+      ]
+    },
+    {
+      "text": "点开第一个链接",
+      "mode": "act",
+      "want": [
+        "click"
+      ]
+    },
+    {
+      "text": "在搜索框里输入芜湖天气",
+      "mode": "act",
+      "want": [
+        "type"
+      ]
+    },
+    {
+      "text": "按回车提交",
+      "mode": "act",
+      "want": [
+        "press"
+      ]
+    },
+    {
+      "text": "往下滚动两屏",
+      "mode": "act",
+      "want": [
+        "scroll"
+      ]
+    },
+    {
+      "text": "后退一页",
+      "mode": "act",
+      "want": [
+        "back"
+      ]
+    },
+    {
+      "text": "打开爱奇艺",
+      "mode": "act",
+      "want": [
+        "open",
+        "tab"
+      ]
+    },
+    {
+      "text": "打开 https://example.com",
+      "mode": "act",
+      "want": [
+        "open",
+        "tab"
+      ]
+    },
+    {
+      "text": "打开标签页列表",
+      "mode": "act",
+      "want": [
+        "tab"
+      ],
+      "avoid": [
+        "open"
+      ]
+    },
+    {
+      "text": "把页面上的链接都列出来",
+      "mode": "inspect",
+      "want": [
+        "query"
+      ],
+      "avoid": [
+        "click"
+      ]
+    },
+    {
+      "text": "切换到第二个标签页",
+      "mode": "act",
+      "want": [
+        "tab"
+      ]
+    },
+    {
+      "text": "把这个表格渲染成页面",
+      "mode": "inspect",
+      "want": [
+        "html"
+      ]
+    },
+    {
+      "text": "搜索芜湖天气",
+      "mode": "act",
+      "want": [
+        "search",
+        "fetch"
+      ]
+    },
+    {
+      "text": "读取这个网址的内容",
+      "mode": "research",
+      "want": [
+        "fetch"
+      ]
+    },
+    {
+      "text": "把三页整理成对比报告",
+      "mode": "research",
+      "want": [
+        "read",
+        "html"
+      ]
+    },
+    {
+      "text": "看看 cookie",
+      "mode": "inspect",
+      "want": [
+        "storage"
+      ]
+    },
+    {
+      "text": "复制这段文字",
+      "mode": "act",
+      "want": [
+        "clip"
+      ]
+    },
+    {
+      "text": "看看下载记录",
+      "mode": "inspect",
+      "want": [
+        "data"
+      ]
+    },
+    {
+      "text": "把页面上的链接都列出来",
+      "mode": "inspect",
+      "want": [
+        "query"
+      ]
+    },
+    {
+      "text": "等加载完成",
+      "mode": "inspect",
+      "want": [
+        "wait"
+      ]
+    },
+    {
+      "text": "关闭当前标签页",
+      "mode": "act",
+      "want": [
+        "tab"
+      ]
+    },
+    {
+      "text": "双击这个按钮",
+      "mode": "act",
+      "want": [
+        "act"
+      ]
+    },
+    {
+      "text": "总结这页正文，不要点击任何东西",
+      "mode": "inspect",
+      "want": [
+        "read"
+      ]
+    },
+    {
+      "text": "读取网址内容，不要打开新标签",
+      "mode": "research",
+      "want": [
+        "fetch"
+      ]
+    },
+    {
+      "text": "把 cookie 清空",
+      "mode": "act",
+      "want": [
+        "storage"
+      ]
+    },
+    {
+      "text": "打开新标签页并访问 example.com",
+      "mode": "act",
+      "want": [
+        "open"
+      ]
+    },
+    {
+      "text": "右键这个元素",
+      "mode": "act",
+      "want": [
+        "act"
+      ]
+    },
+    {
+      "text": "等这个元素出现",
+      "mode": "inspect",
+      "want": [
+        "wait"
+      ]
+    },
+    {
+      "text": "滚到页面底部",
+      "mode": "act",
+      "want": [
+        "scroll"
+      ]
+    },
+    {
+      "text": "关闭窗口",
+      "mode": "act",
+      "want": [
+        "act"
+      ]
+    },
+    {
+      "text": "把页面上的链接全抓下来",
+      "mode": "inspect",
+      "want": [
+        "query"
+      ]
+    },
+    {
+      "text": "把历史记录清空",
+      "mode": "act",
+      "want": [
+        "data"
+      ]
+    },
+    {
+      "text": "查一下这个页面的接口返回",
+      "mode": "research",
+      "want": [
+        "fetch"
+      ]
+    },
+    {
+      "text": "把页面上的按钮全部点一遍",
+      "mode": "act",
+      "want": [
+        "click"
+      ]
+    },
+    {
+      "text": "把这段文字放进搜索框并回车",
+      "mode": "act",
+      "want": [
+        "type"
+      ]
+    },
+    {
+      "text": "取这个地址的 JSON",
+      "mode": "research",
+      "want": [
+        "fetch"
+      ]
+    },
+    {
+      "text": "看看这个页面的表单结构",
+      "mode": "inspect",
+      "want": [
+        "query"
+      ]
+    },
+    {
+      "text": "刷新当前标签页",
+      "mode": "act",
+      "want": [
+        "act"
+      ]
+    },
+    {
+      "text": "前进一页",
+      "mode": "act",
+      "want": [
+        "act"
+      ]
+    },
+    {
+      "text": "新建窗口",
+      "mode": "act",
+      "want": [
+        "act"
+      ]
+    },
+    {
+      "text": "把这段文字复制到剪贴板",
+      "mode": "act",
+      "want": [
+        "clip"
+      ]
+    },
+    {
+      "text": "删掉历史里的第一条",
+      "mode": "act",
+      "want": [
+        "data"
+      ]
+    },
+    {
+      "text": "这页的标题是什么",
+      "mode": "inspect",
+      "want": [
+        "read"
+      ]
+    },
+    {
+      "text": "帮我把第三行的勾选框选上",
+      "mode": "act",
+      "want": [
+        "act"
+      ]
+    },
+    {
+      "text": "把页面往下拉到底",
+      "mode": "act",
+      "want": [
+        "scroll"
+      ]
+    },
+    {
+      "text": "填一下这个输入框，写芜湖",
+      "mode": "act",
+      "want": [
+        "type"
+      ]
+    },
+    {
+      "text": "打开标签页列表",
+      "mode": "act",
+      "want": [
+        "tab"
+      ]
+    },
+    {
+      "text": "把 cookie 读出来",
+      "mode": "inspect",
+      "want": [
+        "storage"
+      ]
+    },
+    {
+      "text": "下载记录里搜一下昨天的",
+      "mode": "inspect",
+      "want": [
+        "data"
+      ]
+    },
+    {
+      "text": "读一下剪贴板最后一条",
+      "mode": "act",
+      "want": [
+        "clip"
+      ]
+    },
+    {
+      "text": "把这段 HTML 显示出来",
+      "mode": "inspect",
+      "want": [
+        "html"
+      ]
+    },
+    {
+      "text": "不要打开新标签，直接读这页",
+      "mode": "inspect",
+      "want": [
+        "read"
+      ],
+      "avoid": [
+        "open",
+        "tab"
+      ]
+    },
+    {
+      "text": "别点击，只读正文",
+      "mode": "inspect",
+      "want": [
+        "read"
+      ],
+      "avoid": [
+        "click"
+      ]
+    },
+    {
+      "text": "不要忘记点击保存",
+      "mode": "act",
+      "want": [
+        "click"
+      ]
+    },
+    {
+      "text": "列出窗口",
+      "mode": "inspect",
+      "want": [
+        "act"
+      ]
+    },
+    {
+      "text": "读一下这个页面",
+      "mode": "inspect",
+      "want": [
+        "read"
+      ]
+    }
+  ]
+}

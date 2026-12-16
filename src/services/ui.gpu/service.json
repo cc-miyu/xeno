@@ -1,0 +1,23 @@
+{
+  "id": "ui.gpu",
+  "description": "核显合成：动效只动 transform/opacity，降级退 Canvas2D；图像预处理也在这",
+  "version": "27.3.0",
+  "provides": [
+    "bindPress",
+    "createGpu",
+    "animate",
+    "enter",
+    "exit",
+    "press",
+    "release",
+    "stagger",
+    "cancelAll",
+    "profile",
+    "setReduced",
+    "isReduced",
+    "presets"
+  ],
+  "requires": [],
+  "grants": {},
+  "services": []
+}

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#060b0a">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Miyu Motion Lab：21 种真实 UI 动效的官方规格页。每种都可以单独重播，全部只动 transform 与 opacity。">
+  <title>Miyu · Motion Lab 21</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/lab.css">
+  <link rel="stylesheet" href="styles/motion-polish.css">
+</head>
+<body>
+  <div class="lab-aurora" aria-hidden="true"></div>
+  <header class="lab-head">
+    <a class="lab-back" href="sidebar.html">← 返回侧栏</a>
+    <div class="lab-title">
+      <span class="lab-kicker">MIYU / MOTION SYSTEM / 装 27.3.0 xpi</span>
+      <h1><em>21</em> 种 UI 动效</h1>
+      <p>不是装饰清单。侧栏只把适合常驻的几种放进固定位置，21 种都保留在这张逐条可交互的官方规格页里。每张卡进入视口就自动播放，不碰也能看到，右上角 ↻ 可重播。</p>
+      <p class="lab-map"><b>侧栏同款</b>进入=错峰　导航=阅读线　首屏=光斑·微倾·解码·计数·打字　建议=上浮　消息=视差·弹簧·骨架·展开　输入=磁吸·放大·回弹　设置=浮现·缓动·页签药丸·果冻</p>
+    </div>
+    <div class="lab-rules">
+      <span>100–200ms 微交互</span>
+      <span>200–300ms 入场</span>
+      <span>只动 transform / opacity</span>
+    </div>
+  </header>
+  <div class="lab-reduce" data-reduce-note hidden>
+    <i aria-hidden="true"></i>
+    <span>系统开启了「减少动效」，21 个演示默认停在终态；这不是没做，是被系统压成了 1ms。</span>
+    <button type="button" data-force>强制播放</button>
+  </div>
+  <main class="lab-grid" id="lab-grid" aria-label="21 种 UI 动效"></main>
+  <footer class="lab-foot" aria-label="Motion Lab 规格">
+    <span>Miyu 装 27.3.0 xpi · Jade</span>
+    <span>21 cards / 21 demos</span>
+    <span>100–200ms micro</span>
+    <span>200–300ms entrance</span>
+    <span>transform + opacity only</span>
+    <span>reduce-motion aware</span>
+    <span>local · no cloud store</span>
+  </footer>
+  <script src="motion.js"></script>
+</body>
+</html>

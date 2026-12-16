@@ -1,0 +1,63 @@
+{
+  "id": "ui.gpu",
+  "version": "27.3.0",
+  "envelope": {
+    "args": "array",
+    "returns": "any",
+    "maxArgsBytes": 65536
+  },
+  "ops": {
+    "createGpu": {
+      "args": "array",
+      "returns": "any"
+    },
+    "enter": {
+      "args": "array",
+      "returns": "any"
+    },
+    "exit": {
+      "args": "array",
+      "returns": "any"
+    },
+    "animate": {
+      "args": "array",
+      "returns": "any"
+    },
+    "press": {
+      "args": "array",
+      "returns": "any"
+    },
+    "stagger": {
+      "args": "array",
+      "returns": "any"
+    },
+    "release": {
+      "args": "array",
+      "returns": "any"
+    },
+    "cancelAll": {
+      "args": "array",
+      "returns": "any"
+    },
+    "profile": {
+      "args": "array",
+      "returns": "any"
+    },
+    "setReduced": {
+      "args": "array",
+      "returns": "any"
+    },
+    "isReduced": {
+      "args": "array",
+      "returns": "any"
+    },
+    "presets": {
+      "args": "array",
+      "returns": "any"
+    },
+    "bindPress": {
+      "args": "array",
+      "returns": "any"
+    }
+  }
+}

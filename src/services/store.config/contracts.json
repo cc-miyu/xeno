@@ -1,0 +1,63 @@
+{
+  "id": "store.config",
+  "version": "27.3.0",
+  "envelope": {
+    "args": "array",
+    "returns": "any",
+    "maxArgsBytes": 65536
+  },
+  "ops": {
+    "DEFAULTS": {
+      "args": "array",
+      "returns": "any"
+    },
+    "ENDPOINT": {
+      "args": "array",
+      "returns": "any"
+    },
+    "OC_BASE": {
+      "args": "array",
+      "returns": "any"
+    },
+    "STORAGE_KEY": {
+      "args": "array",
+      "returns": "any"
+    },
+    "WAITS": {
+      "args": "array",
+      "returns": "any"
+    },
+    "assertSavable": {
+      "args": "array",
+      "returns": "any"
+    },
+    "coerceConfig": {
+      "args": "array",
+      "returns": "any"
+    },
+    "createStore": {
+      "args": "array",
+      "returns": "any"
+    },
+    "defaults": {
+      "args": "array",
+      "returns": "any"
+    },
+    "get": {
+      "args": "array",
+      "returns": "any"
+    },
+    "load": {
+      "args": "array",
+      "returns": "any"
+    },
+    "save": {
+      "args": "array",
+      "returns": "any"
+    },
+    "reset": {
+      "args": "array",
+      "returns": "any"
+    }
+  }
+}

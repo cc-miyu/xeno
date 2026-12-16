@@ -1,0 +1,62 @@
+{
+  "id": "session.turn",
+  "version": "27.3.0",
+  "envelope": {
+    "args": "array",
+    "returns": "any",
+    "maxArgsBytes": 65536
+  },
+  "ops": {
+    "run": {
+      "args": {
+        "kind": "tuple",
+        "items": [
+          {
+            "name": "payload",
+            "type": "object",
+            "required": true,
+            "fields": {
+              "text": {
+                "type": "string",
+                "required": true
+              },
+              "turnId": {
+                "type": "string"
+              },
+              "model": {
+                "type": "string"
+              },
+              "history": {
+                "type": "array"
+              },
+              "confirmed": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "name": "sink",
+            "type": "object"
+          }
+        ]
+      },
+      "returns": "any"
+    },
+    "stop": {
+      "args": "array",
+      "returns": "any"
+    },
+    "stopAll": {
+      "args": "array",
+      "returns": "any"
+    },
+    "close": {
+      "args": "array",
+      "returns": "any"
+    },
+    "live": {
+      "args": "array",
+      "returns": "any"
+    }
+  }
+}

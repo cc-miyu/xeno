@@ -1,0 +1,63 @@
+{
+  "at": "2026-12-10T01:59:11.686Z",
+  "env": "v22.23.4 / x64",
+  "note": "Node 微基准，不是 Firefox + HD610 真机；每个场景跑 5 轮取中位数，CPU 为 process.cpuUsage，含 JIT 后的纯计算开销",
+  "rows": [
+    {
+      "name": "html.textFromHtml.900rows",
+      "ops": 40,
+      "reps": 5,
+      "ms": 64.8,
+      "cpuMs": 64.6,
+      "usPerOp": 1615.6
+    },
+    {
+      "name": "page.readCompact.1400rows",
+      "ops": 40,
+      "reps": 5,
+      "ms": 52.5,
+      "cpuMs": 52.7,
+      "usPerOp": 1316.9
+    },
+    {
+      "name": "page.waitText.immediate.1400rows",
+      "ops": 30,
+      "reps": 5,
+      "ms": 17.2,
+      "cpuMs": 17.2,
+      "usPerOp": 572.7
+    },
+    {
+      "name": "legacy.stream.2400frames",
+      "ops": 6,
+      "reps": 5,
+      "ms": 21.1,
+      "cpuMs": 20.9,
+      "usPerOp": 3482.5
+    },
+    {
+      "name": "lib.tools.canonical.catalog",
+      "ops": 10000,
+      "reps": 5,
+      "ms": 4.9,
+      "cpuMs": 8.4,
+      "usPerOp": 0.8
+    },
+    {
+      "name": "tool.executor.run",
+      "ops": 3000,
+      "reps": 5,
+      "ms": 70.7,
+      "cpuMs": 107.8,
+      "usPerOp": 35.9
+    },
+    {
+      "name": "tool.executor.sharedTurn",
+      "ops": 10000,
+      "reps": 5,
+      "ms": 37.2,
+      "cpuMs": 40.9,
+      "usPerOp": 4.1
+    }
+  ]
+}

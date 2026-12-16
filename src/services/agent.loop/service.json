@@ -1,0 +1,36 @@
+{
+  "id": "agent.loop",
+  "description": "跑完一轮对话：选模型、收流、落工具、收尾；排队不在这",
+  "version": "27.3.0",
+  "provides": [
+    "talk",
+    "warmPlan"
+  ],
+  "requires": [
+    "store.config",
+    "tool.executor",
+    "model.catalog",
+    "agent.scheduler"
+  ],
+  "grants": {
+    "store.config": [
+      "get"
+    ],
+    "tool.executor": [
+      "run",
+      "parallelSafe"
+    ],
+    "model.catalog": [
+      "route",
+      "usable",
+      "pick",
+      "candidateSet",
+      "perfOf",
+      "markLatency"
+    ],
+    "agent.scheduler": [
+      "call"
+    ]
+  },
+  "services": []
+}

@@ -1,0 +1,15 @@
+{
+  "id": "tooling.package",
+  "version": "27.3.0",
+  "envelope": {
+    "args": "array",
+    "returns": "any",
+    "maxArgsBytes": 65536
+  },
+  "ops": {
+    "run": {
+      "args": "array",
+      "returns": "any"
+    }
+  }
+}

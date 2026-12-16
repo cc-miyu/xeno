@@ -1,0 +1,45 @@
+{
+  "id": "screen.vision",
+  "description": "识屏：截图→核显缩图→本机 OCR 或视觉模型→能塞进上下文的文字",
+  "version": "27.3.0",
+  "provides": [
+    "capture",
+    "run",
+    "stop",
+    "stopAll",
+    "live",
+    "gpuInfo"
+  ],
+  "requires": [
+    "browser.tabs",
+    "model.catalog",
+    "net.fetch",
+    "transport.gateway",
+    "store.config"
+  ],
+  "grants": {
+    "store.config": [
+      "get"
+    ],
+    "browser.tabs": [
+      "current",
+      "ask"
+    ],
+    "model.catalog": [
+      "pick",
+      "find",
+      "candidateSet",
+      "visionCandidates",
+      "label"
+    ],
+    "transport.gateway": [
+      "call"
+    ],
+    "net.fetch": [
+      "postJSON"
+    ]
+  },
+  "services": [
+    "browser"
+  ]
+}

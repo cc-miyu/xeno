@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "schema": 1,
+  "title": "27.3.0 质量工程契约账本",
+  "contracts": [
+    {
+      "id": "stream.visible-complete",
+      "class": "任意 Unicode 输入流式落屏不丢字、不劈代理对",
+      "source": "src/services/ui.stream/impl/stream/paint.js",
+      "sourceIncludes": "held = true",
+      "test": "tests/js/property.spec.mjs",
+      "testName": "属性：流式任意文本保持完整，单帧不超过 32 字且不劈开代理对",
+      "evidence": "node --test --test-force-exit tests/js/property.spec.mjs"
+    },
+    {
+      "id": "stream.frame-budget",
+      "class": "单帧最多 32 字，长文必须分帧，短答可一帧落完",
+      "source": "src/services/ui.stream/impl/stream/paint.js",
+      "sourceIncludes": "const MAX_CHARS = 32;",
+      "test": "tests/js/property.spec.mjs",
+      "testName": "属性：流式任意文本保持完整，单帧不超过 32 字且不劈开代理对",
+      "evidence": "node --test --test-force-exit tests/js/property.spec.mjs"
+    },
+    {
+      "id": "open.same-turn-reuse",
+      "class": "同一轮同一 URL 只创建一次，后续切回已有标签",
+      "source": "src/services/browser.tabs/impl/commands.js",
+      "sourceIncludes": "seen.delete(key)",
+      "test": "tests/js/property.spec.mjs",
+      "testName": "属性：同一轮同一 URL 最多一个标签，关闭后允许重建",
+      "evidence": "node --test --test-force-exit tests/js/property.spec.mjs"
+    },
+    {
+      "id": "open.close-recreate",
+      "class": "已开标签被用户关闭后，本轮记录删除并允许重建",
+      "source": "src/services/browser.tabs/impl/commands.js",
+      "sourceIncludes": "if (tab) {",
+      "test": "tests/js/property.spec.mjs",
+      "testName": "属性：同一轮同一 URL 最多一个标签，关闭后允许重建",
+      "evidence": "node --test --test-force-exit tests/js/property.spec.mjs"
+    },
+    {
+      "id": "command.cache-immutable",
+      "class": "命令解析缓存是只读快照，调用方改 args 不能污染下一次解析",
+      "source": "src/lib/commands.js",
+      "sourceIncludes": "Object.freeze(result)",
+      "test": "tests/js/property.quality.spec.mjs",
+      "testName": "属性：命令解析对同一输入幂等，且缓存快照不能被调用方改写",
+      "evidence": "node --test --test-force-exit tests/js/property.quality.spec.mjs"
+    },
+    {
+      "id": "history.budget",
+      "class": "历史消息预算 24k 字符、摘要 1.2k 字符、条数 512；保留消息逐字来自输入",
+      "source": "src/services/agent.loop/impl/control/history.js",
+      "sourceIncludes": "export const HISTORY_CHARS = 24000;",
+      "test": "tests/js/property.quality.spec.mjs",
+      "testName": "属性：历史预算任意消息序列都不越界，保留消息逐字是原输入",
+      "evidence": "node --test --test-force-exit tests/js/property.quality.spec.mjs"
+    },
+    {
+      "id": "error.quota-wait",
+      "class": "额度/限流错误二次包装不能丢 retryAfterMs 和 traceId",
+      "source": "src/core/errors.js",
+      "sourceIncludes": "if (e.code !== \"E_QUOTA\" && QUOTA_RE.test",
+      "test": "tests/js/property.quality.spec.mjs",
+      "testName": "属性：coerce 对任意限流输入都保留 retryAfterMs 与稳定错误码",
+      "evidence": "node --test --test-force-exit tests/js/property.quality.spec.mjs"
+    },
+    {
+      "id": "route.effect-gate",
+      "class": "inspect/research 的候选只从同一张 MODE_EFFECT 反推；html 是唯一特例",
+      "source": "src/lib/tools/registry.js",
+      "sourceIncludes": "export const MODE_EFFECT",
+      "test": "tests/js/property.quality.spec.mjs",
+      "testName": "属性：模式闸门与 effectOf 对所有工具/动作保持同一张表",
+      "evidence": "node --test --test-force-exit tests/js/property.quality.spec.mjs"
+    },
+    {
+      "id": "ui.tool-chip-optimistic",
+      "class": "工具 chip 乐观占位、结果 reconcile、失败回滚；同 URL/同 id 多余事件不长第二张",
+      "source": "src/services/ui.shell/impl/panel-tools.js",
+      "sourceIncludes": "if (chip.dataset.done === \"1\") return;",
+      "test": "tests/js/property.quality.spec.mjs",
+      "testName": "属性：任意工具事件顺序下，同轮同 URL 不长第二张，晚到 start 不洗结果",
+      "evidence": "node --test --test-force-exit tests/js/property.quality.spec.mjs"
+    },
+    {
+      "id": "ui.tool-chip-reconcile",
+      "class": "真实面板事件顺序：start/end、结果先到、重复 id、同轮同 URL",
+      "source": "src/services/ui.shell/impl/panel-tools.js",
+      "sourceIncludes": "tx.textContent = a.ok ?",
+      "test": "tests/js/ui.buttons.spec.mjs",
+      "testName": "工具 chip：start 先占位，结果 reconcile；结果先到、重复 id、同轮同 URL 都不长第二张",
+      "evidence": "node --test --test-force-exit tests/js/ui.buttons.spec.mjs"
+    },
+    {
+      "id": "agent.funnel-monotonic",
+      "class": "本轮 funnel 记录首字/首工具/末工具/完成时间，且 done >= lastTool",
+      "source": "src/services/agent.loop/impl/loop/talk-turn.js",
+      "sourceIncludes": "funnel: funnel.funnelOf()",
+      "test": "tests/js/sim.userflow.spec.mjs",
+      "testName": "漏斗：本轮 meta 记录首字、首工具、最后工具和完成时间，且单调",
+      "evidence": "node --test --test-force-exit tests/js/sim.userflow.spec.mjs"
+    },
+    {
+      "id": "build.no-dead-code",
+      "class": "三个入口可达全部源码文件，无孤岛；20 个运行时服务边界不变",
+      "source": "tools/gates.mjs",
+      "sourceIncludes": "入口与构建模板可达全部",
+      "test": "tools/gates.mjs",
+      "testName": "服务边界：跨服务只认 ctx.port",
+      "evidence": "npm run gates"
+    },
+    {
+      "id": "build.version-single-source",
+      "class": "package、服务清单、契约、Python 版本与 dist manifest 必须同一版本",
+      "source": "tools/gates.mjs",
+      "sourceIncludes": "版本不是",
+      "test": "tools/gates.mjs",
+      "testName": "服务清单：20 个",
+      "evidence": "npm run gates"
+    }
+  ]
+}

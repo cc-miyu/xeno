@@ -1,0 +1,15 @@
+{
+  "id": "ui.settings",
+  "version": "27.3.0",
+  "envelope": {
+    "args": "array",
+    "returns": "any",
+    "maxArgsBytes": 65536
+  },
+  "ops": {
+    "createSettings": {
+      "args": "array",
+      "returns": "any"
+    }
+  }
+}

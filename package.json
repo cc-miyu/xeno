@@ -1,0 +1,28 @@
+{
+  "name": "miyu-sidebar",
+  "version": "27.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Miyu 侧栏 26.0.2：逻辑微内核 + 20 个运行时服务 + net.fetch Worker 隔离 + 本机运行时。",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "gates": "node tools/gates.mjs",
+    "package": "node tools/package.mjs",
+    "bench:host": "node bench/host.bench.mjs",
+    "bench:control": "node bench/control.bench.mjs",
+    "bench:routing": "node bench/routing.bench.mjs",
+    "bench:gateway": "node bench/gateway.bench.mjs",
+    "bench:comm": "node bench/comm.bench.mjs 100000 1",
+    "bench:comm:batch": "node bench/comm.bench.mjs 100000 4",
+    "bench:gpu": "node bench/gpu.bench.mjs",
+    "bench:middle": "node bench/middle10.bench.mjs",
+    "release:check": "node tools/release-check.mjs",
+    "qa": "node qa/check.mjs",
+    "qa:strict": "node qa/check.mjs --strict",
+    "qa:json": "node qa/check.mjs --json"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.0.1"
+  }
+}

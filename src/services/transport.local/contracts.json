@@ -1,0 +1,67 @@
+{
+  "id": "transport.local",
+  "version": "27.3.0",
+  "envelope": {
+    "args": "array",
+    "returns": "any",
+    "maxArgsBytes": 65536
+  },
+  "ops": {
+    "consume": {
+      "args": "array",
+      "returns": "any"
+    },
+    "events": {
+      "args": "array",
+      "returns": "any"
+    },
+    "mergeToolCall": {
+      "args": "array",
+      "returns": "any"
+    },
+    "parseCompletion": {
+      "args": "array",
+      "returns": "any"
+    },
+    "whyEmpty": {
+      "args": "array",
+      "returns": "any"
+    },
+    "call": {
+      "args": "array",
+      "returns": "any"
+    },
+    "locate": {
+      "args": "array",
+      "returns": "any"
+    },
+    "listModels": {
+      "args": "array",
+      "returns": "any"
+    },
+    "legacyChat": {
+      "args": "array",
+      "returns": "any"
+    },
+    "authOf": {
+      "args": "array",
+      "returns": "any"
+    },
+    "explain": {
+      "args": "array",
+      "returns": "any"
+    },
+    "timing": {
+      "args": "array",
+      "returns": "any"
+    },
+    "clearCaches": {
+      "args": "array",
+      "returns": "any"
+    },
+    "log": {
+      "args": "array",
+      "returns": "any"
+    }
+  }
+}

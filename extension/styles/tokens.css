@@ -1,0 +1,192 @@
+/* styles/tokens.css — 所有视觉决定的唯一来源。
+ *
+ * 一条规则：这里没有的值，别处不许出现。
+ * 每条刻度后面都写了「它解决什么问题」。下一个人要加东西时，先用这段说明
+ * 判断该落在哪一档；判断不了，说明这一档确实缺，才回来加，而不是随手一个 0.5px。
+ *
+ * 底色是绿黑（青瓷），不是蓝黑。语义色按色相分开：青绿=品牌 / 黄=提醒 / 粉红=错误。
+ * 深底只有绿黑一族，没有第二套蓝灰。
+ */
+
+:root {
+  /* ---------- 底色：绿黑一族，只有明度差 ---------- */
+  --bg: #08100e;          /* 画布 */
+  --bg-deep: #050b0a;     /* 画布最深：抽屉底、浮层底 */
+  --panel: #0d1815;       /* 一级面 */
+  --panel-2: #14231e;     /* 二级面：hover、输入坞 */
+  --panel-3: #1b2f28;     /* 三级面：按下、选中 */
+  /* 需要透明度的场合用它：rgb(var(--accent-rgb) / .085)。
+     别在样式里再写 rgb(143,240,208,...) 这类裸值。 */
+  --accent-rgb: 143 240 208;
+  --warn-rgb: 244 201 122;
+  --panel-2-rgb: 20 35 30;
+  /* 发送键的亮边梯度：四档青绿，只在 .send.round 用到 */
+  --accent-2: #b2f9e4;
+  --accent-3: #9ff6de;
+  --accent-4: #c8fdf0;
+  --accent-5: #57b79e;
+  --accent-6: #46a58d;
+  /* 发送键内层渐变的两端；键面上的字用已有的 --ink */
+  --ink-2: #1b4034;
+  --ink-3: #0b1f1a;
+  --ink: #060d0b;         /* 浮层专用，比 bg-deep 更沉一格 */
+  --me: #21453a;          /* 用户气泡的面：明显亮于 panel-2，颜色偏绿，不靠边框区分 */
+  --float: rgba(5, 10, 9, 0.94);  /* 盖在内容上的浮层底：toast、抽屉行。只此一个不透明度 */
+
+  /* ---------- 线：四档，按「要多想看见」分 ---------- */
+  --hair: rgba(214, 242, 232, 0.055);        /* 只是暗示有一条缝 */
+  --line: rgba(214, 242, 232, 0.10);         /* 结构分隔：卡片、分区 */
+  --line-strong: rgba(214, 242, 232, 0.19);  /* 必须看见的边：浮层、输入坞 */
+  --line-ui: rgba(214, 242, 232, 0.38);      /* 控件轮廓：按钮、下拉 */
+
+  /* ---------- 字：四档灰，按「离眼睛多远」分 ---------- */
+  --text: #e8f3ee;    /* 正文 */
+  --text-2: #c8dad2;  /* 次正文：AI 气泡、长说明 */
+  --dim: #9fb5ac;     /* 辅助：标签、占位、图标 */
+  --faint: #839a90;   /* 元信息：时间、编号、脚注 */
+
+  /* ---------- 语义色：色相分开，不靠明度区分 ---------- */
+  --accent: #8ff0d0;        /* 品牌青绿：只标「当前」和「可点」 */
+  --accent-hover: #bdffe9;
+  --accent-dim: #7fc4ae;    /* 品牌暗调：图标、次级强调 */
+  --ok: #7fc4ae;            /* 状态点专用，不做文字色 */
+  --warn: #f4c97a;
+  --err: #ff9aad;           /* 全站唯一一个错误色 */
+
+  /* ---------- 品牌色五种浓度：只允许这五个 ---------- */
+  --accent-a1: rgba(143, 240, 208, 0.06);  /* 极淡底：选中行、标记 */
+  --accent-a2: rgba(143, 240, 208, 0.10);  /* 淡底：hover、气泡 */
+  --accent-a3: rgba(143, 240, 208, 0.16);  /* 描边：选中态 */
+  --accent-a4: rgba(143, 240, 208, 0.28);  /* 边线：需要看见的分隔 */
+  --accent-a5: rgba(143, 240, 208, 0.40);  /* 强调边：焦点、当前项 */
+
+  /* ---------- 错误色三种浓度 ---------- */
+  --err-a1: rgba(255, 154, 173, 0.06);
+  --err-a2: rgba(255, 154, 173, 0.14);
+  --err-a3: rgba(255, 154, 173, 0.32);
+
+  /* ---------- 思考区暖色：思考是次级信息，用暖色和正文分开 ---------- */
+  --think-line: rgba(244, 201, 122, 0.45);  /* 思考区左线 */
+  --think-ring: rgba(244, 201, 122, 0.30);  /* 用户头像的金环 */
+  --think-a1: rgba(244, 201, 122, 0.075);   /* 思考区底色 */
+  --think-a2: rgba(244, 201, 122, 0.012);   /* 底色渐隐端 */
+
+  /* ---------- 内高光：两档 ----------
+   * 一档给「凸起」（控件），一档给「浮起」（卡片、浮层）。
+   * 再细的差别看不出来，只会让每个组件都像单独调过一遍 —— 那是塑料感的来源。 */
+  --hl-1: rgba(255, 255, 255, 0.06);
+  --hl-2: rgba(255, 255, 255, 0.10);
+
+  /* ---------- 阴影：三档，都是负扩散（只压暗，不发光） ---------- */
+  --sh-1: 0 1px 0 var(--hl-1), 0 8px 20px -16px #000;
+  --sh-2: 0 1px 0 var(--hl-1), 0 16px 34px -26px #000;
+  --sh-3: 0 1px 0 var(--hl-2), 0 34px 72px -44px #000;
+
+  /* ---------- 字号：五档，相邻差 ≥3px，一眼能分辨 ---------- */
+  --fs-1: 11px;  /* 元信息：时间、编号、代码、脚注 */
+  --fs-2: 13px;  /* 正文：消息、列表、按钮、输入 */
+  --fs-3: 16px;  /* 强调：品牌名、区块小标题 */
+  --fs-4: 22px;  /* 区块标题：空态主标题、抽屉标题 */
+  --fs-5: 30px;  /* 首屏大标题，只在空态用 */
+
+  /* ---------- 行高：三档，跟字号配对 ---------- */
+  --lh-tight: 1.25;  /* 标题 */
+  --lh-body: 1.6;    /* 正文 */
+  --lh-loose: 1.75;  /* 长文 */
+
+  /* ---------- 圆角：三档 + 一个像素级 ----------
+   * 容器的同心内圈正好等于控件圆角：10 - 4 = 6。
+   * 所以「外 10、内 6」不是两套规矩，是同一条规矩。 */
+  --r-hair: 2px;   /* <8px 的极小元素：状态点、等待方块 */
+  --r-ctl: 10px;    /* 控件：按钮、输入、标签（也是容器的同心内圈） */
+  --r-box: 16px;
+  /* 小件三档：品牌块 5、发送键 9、键帽 3 */
+  --r-brand: 5px;
+  --r-send: 9px;
+  --r-key: 3px;   /* 容器：卡片、气泡、浮层 */
+  --r-pill: 999px; /* 胶囊：发送键、选中态 */
+  --r-round: 50%;  /* 圆：头像、圆点 */
+
+  /* ---------- 间距：七档，每档一个用途 ---------- */
+  --sp-1: 4px;   /* 同一单元内部：图标与文字、标签与值 */
+  --sp-2: 6px;   /* 紧凑控件内边距：窄侧栏专用，8px 会挤掉一个图标位 */
+  --sp-3: 8px;   /* 控件之间、列表项之间 */
+  --sp-4: 12px;  /* 卡片内边距、区块内元素 */
+  --sp-5: 16px;  /* 卡片之间、区块之间 */
+  --sp-6: 24px;  /* 大区块分隔 */
+  --sp-7: 32px;  /* 首屏留白 */
+
+  /* ---------- 动效 ----------
+   * --ease：进出都稳，没有过冲。
+   * --ease-out：只用于进场，前段略快、后段收住，同样没有过冲。
+   * 过冲会让界面摸起来像一层有弹性的膜 —— 真实的东西不会弹回来。 */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 120ms;
+  --dur: 160ms;
+  --dur-slow: 240ms;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  color: var(--text);
+  font: var(--fs-2)/var(--lh-body) system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+button, input, textarea, select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--r-ctl);
+}
+
+::selection {
+  background: var(--accent-a2);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: var(--r-pill);
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 减少动态：除常驻旋转外，其余过渡几乎立刻落地，不留半截动画。 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

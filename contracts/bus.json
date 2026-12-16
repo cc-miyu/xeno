@@ -1,0 +1,62 @@
+{
+  "version": 2,
+  "versionNote": "协议版本：运行时逐包比对（core/bus.js 的 V），不一致直接拒收。加 op 或加字段都不升它，只有封套语义变了才升，且必须同批改面板与后台。",
+  "panelPortName": "miyu-panel",
+  "eventPrefix": "event:",
+  "messageKinds": ["request", "response", "event"],
+  "requestFields": ["v", "id", "op", "args", "deadline"],
+  "responseFields": ["v", "id", "ok", "data", "error"],
+  "errorFields": ["code", "message", "stage", "traceId", "op", "field", "missing", "needConfirm", "retryAfterMs", "status"],
+  "ops": {
+    "panelToBackground": [
+      "chat",
+      "stop",
+      "state",
+      "trace",
+      "save",
+      "tool",
+      "confirm",
+      "probe",
+      "warm",
+      "prewarm",
+      "ocModels",
+      "logs",
+      "gpu",
+      "capture",
+      "calls",
+      "cache",
+      "vision"
+    ],
+    "backgroundToPanel": [
+      "done",
+      "fail",
+      "reset",
+      "switch",
+      "tool",
+      "confirm"
+    ]
+  },
+  "opNotes": {
+    "chat": "发一轮对话，args 带文本与模型；过程走 done/fail/reset/switch/tool 事件",
+    "stop": "中断当前轮，不报错；面板会收到 fail(code=E_CANCEL) 那一支",
+    "state": "读面板初态：模型、钥匙、等待档位、开关",
+    "trace": "取漏斗时间线",
+    "save": "写配置补丁，回全量配置",
+    "tool": "直接跑一件工具，不经模型",
+    "confirm": "确认回执：面板点确定或取消后回传，后台据此 resolve 等着的 Promise",
+    "probe": "连通性探针",
+    "warm": "预热模型池",
+    "prewarm": "预热本机链路",
+    "ocModels": "拉本机模型列表",
+    "logs": "取后台日志尾巴",
+    "gpu": "核显能力与降噪档位",
+    "capture": "取截图",
+    "calls": "取本次运行的调用账本",
+    "cache": "缓存命中统计",
+    "vision": "识屏专用入口，本质是带图的一次 chat",
+    "done": "一轮正常结束，带全量文本与用量",
+    "fail": "一轮失败，带 code 与可读文案",
+    "reset": "本轮作废重来（换模型或视觉重试），面板要清掉已落屏内容",
+    "switch": "中途换模型，后续 token 归到新模型账上，面板要改标题"
+  }
+}

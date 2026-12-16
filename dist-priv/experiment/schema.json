@@ -1,0 +1,62 @@
+[
+  {
+    "namespace": "xenoTrusted",
+    "description": "把动作投进浏览器自己的事件管线，让页面收到 isTrusted: true。这是普通 WebExtension 拿不到的那一层：content script 里 dispatchEvent 出来的事件 isTrusted 恒为 false，站点一检测就把输入丢弃（爱奇艺搜索、部分银行/政务站点都这样）。",
+    "types": [
+      {
+        "id": "TrustedResult",
+        "type": "object",
+        "description": "一次投递的结果",
+        "properties": {
+          "ok": { "type": "boolean", "description": "有没有真的投出去" },
+          "why": { "type": "string", "description": "没投出去的原因；投出去了就是空" }
+        }
+      }
+    ],
+    "functions": [
+      {
+        "name": "mouse",
+        "type": "function",
+        "description": "在视口坐标 (x, y) 上投一次鼠标事件。坐标口径和 getBoundingClientRect 一致。",
+        "async": true,
+        "parameters": [
+          { "name": "tabId", "type": "integer", "description": "标签页 id" },
+          { "name": "x", "type": "number", "description": "视口 x（CSS 像素）" },
+          { "name": "y", "type": "number", "description": "视口 y（CSS 像素）" },
+          { "name": "button", "type": "integer", "optional": true, "description": "0 左 1 中 2 右，默认 0" },
+          { "name": "count", "type": "integer", "optional": true, "description": "连击次数，默认 1" },
+          { "name": "modifiers", "type": "integer", "optional": true, "description": "修饰键位掩码，默认 0" }
+        ]
+      },
+      {
+        "name": "key",
+        "type": "function",
+        "description": "往当前焦点投一次按键。keyCode 用 DOM_VK_* 数值（Enter 13 / Tab 9 / Escape 27）。",
+        "async": true,
+        "parameters": [
+          { "name": "tabId", "type": "integer", "description": "标签页 id" },
+          { "name": "keyCode", "type": "integer", "description": "DOM_VK_* 键码" },
+          { "name": "charCode", "type": "integer", "optional": true, "description": "字符码，普通按键传 0" },
+          { "name": "modifiers", "type": "integer", "optional": true, "description": "修饰键位掩码，Shift=1<<1" }
+        ]
+      },
+      {
+        "name": "text",
+        "type": "function",
+        "description": "逐字符往当前焦点投文字。站点用 beforeinput/keydown 拦合成输入时，这是唯一能进去的路。",
+        "async": true,
+        "parameters": [
+          { "name": "tabId", "type": "integer", "description": "标签页 id" },
+          { "name": "text", "type": "string", "description": "要输入的文字" }
+        ]
+      },
+      {
+        "name": "probe",
+        "type": "function",
+        "description": "自检：这一层到底通不通。返回拿到的窗口类型与是否能投事件。",
+        "async": true,
+        "parameters": [{ "name": "tabId", "type": "integer", "description": "标签页 id" }]
+      }
+    ]
+  }
+]

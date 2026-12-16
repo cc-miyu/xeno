@@ -1,0 +1,95 @@
+{
+  "id": "model.catalog",
+  "version": "27.3.0",
+  "envelope": {
+    "args": "array",
+    "returns": "any",
+    "maxArgsBytes": 65536
+  },
+  "ops": {
+    "setOcModels": {
+      "args": "array",
+      "returns": "any"
+    },
+    "ocInfo": {
+      "args": "array",
+      "returns": "any"
+    },
+    "clearOcModels": {
+      "args": "array",
+      "returns": "any"
+    },
+    "view": {
+      "args": "array",
+      "returns": "any"
+    },
+    "snapshot": {
+      "args": "array",
+      "returns": "any"
+    },
+    "find": {
+      "args": "array",
+      "returns": "any"
+    },
+    "label": {
+      "args": "array",
+      "returns": "any"
+    },
+    "markBad": {
+      "args": "array",
+      "returns": "any"
+    },
+    "markOk": {
+      "args": "array",
+      "returns": "any"
+    },
+    "markLatency": {
+      "args": "array",
+      "returns": "any"
+    },
+    "perfOf": {
+      "args": "array",
+      "returns": "any"
+    },
+    "clearHealth": {
+      "args": "array",
+      "returns": "any"
+    },
+    "heatOf": {
+      "args": "array",
+      "returns": "any"
+    },
+    "rotateKey": {
+      "args": "array",
+      "returns": "any"
+    },
+    "route": {
+      "args": "array",
+      "returns": "any"
+    },
+    "usable": {
+      "args": "array",
+      "returns": "any"
+    },
+    "pruneLanes": {
+      "args": "array",
+      "returns": "any"
+    },
+    "pick": {
+      "args": "array",
+      "returns": "any"
+    },
+    "candidateSet": {
+      "args": "array",
+      "returns": "any"
+    },
+    "next": {
+      "args": "array",
+      "returns": "any"
+    },
+    "visionCandidates": {
+      "args": "array",
+      "returns": "any"
+    }
+  }
+}

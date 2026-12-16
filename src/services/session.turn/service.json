@@ -1,0 +1,29 @@
+{
+  "id": "session.turn",
+  "description": "一轮会话的状态机：开始/片段/工具回合/结束，保证 finish 只发生一次",
+  "version": "27.3.0",
+  "provides": [
+    "run",
+    "stop",
+    "stopAll",
+    "close",
+    "live"
+  ],
+  "requires": [
+    "store.config",
+    "agent.loop",
+    "browser.tabs"
+  ],
+  "grants": {
+    "store.config": [
+      "get"
+    ],
+    "agent.loop": [
+      "talk"
+    ],
+    "browser.tabs": [
+      "current"
+    ]
+  },
+  "services": []
+}

@@ -1,0 +1,47 @@
+{
+  "id": "browser.tabs",
+  "version": "27.3.0",
+  "envelope": {
+    "args": "array",
+    "returns": "any",
+    "maxArgsBytes": 65536
+  },
+  "ops": {
+    "current": {
+      "args": "array",
+      "returns": "any"
+    },
+    "ask": {
+      "args": "array",
+      "returns": "any"
+    },
+    "open": {
+      "args": "array",
+      "returns": "any"
+    },
+    "tab": {
+      "args": "array",
+      "returns": "any"
+    },
+    "back": {
+      "args": "array",
+      "returns": "any"
+    },
+    "html": {
+      "args": "array",
+      "returns": "any"
+    },
+    "control": {
+      "args": "array",
+      "returns": "any"
+    },
+    "storage": {
+      "args": "array",
+      "returns": "any"
+    },
+    "data": {
+      "args": "array",
+      "returns": "any"
+    }
+  }
+}

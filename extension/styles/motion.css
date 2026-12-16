@@ -1,0 +1,414 @@
+/* styles/motion.css — 深空星海的动静。
+ *
+ * 合成策略：所有入场、按压、滑移只动 transform / opacity，让 Firefox 的
+ * compositor 把帧交给核显（HD610 这类 iGPU 只搬图层，不重画文字）。
+ * 不写 will-change，不建常驻层；没有 infinite，没有背景模糊。
+ * 唯一例外是 16px 勾选描边（stroke-dashoffset），它只在一个小 SVG 里画。
+ */
+
+/* ---- 顶栏 / 导航 / 输入坞：一次性的落位，不跟用户抢注意力 ---- */
+
+/* ---- 首屏：标记、文案、三条命令依次落位；只播一次 ---- */
+
+/* 工具开始跑时扫一道光，900ms 结束；不是循环进度条。 */
+.tool {
+  position: relative;
+  overflow: hidden;
+}
+.tool > * {
+  position: relative;
+  z-index: 1;
+}
+.tool.run::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 10%, var(--accent-a3) 48%, transparent 78%);
+  transform: translate3d(-120%, 0, 0);
+  animation: toolSheen 900ms var(--ease) both;
+}
+@keyframes toolSheen {
+  from { transform: translate3d(-120%, 0, 0); opacity: 0; }
+  20%  { opacity: 0.9; }
+  to   { transform: translate3d(120%, 0, 0); opacity: 0; }
+}
+
+/* ---- 涟漪：起点是你按下去的那一点；只放大 + 淡出 ---- */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--accent-a4) 0%, var(--accent-a1) 68%);
+  transform: scale(0);
+  z-index: 0;
+}
+
+/* ---- 骨架屏：静态灰条 + 一次扫光；等字时才有，不呼吸 ---- */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-1) 0 var(--sp-2);
+  opacity: 0.42;
+  width: 100%;
+}
+.skeleton i {
+  display: block;
+  height: 4px;
+  border-radius: var(--r-hair);
+  background: var(--panel-3);
+}
+.skeleton i:nth-child(1) {
+  width: 30%;
+}
+.skeleton i:nth-child(2) {
+  width: 56%;
+}
+.skeleton i:nth-child(3) {
+  width: 40%;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.08) 50%, transparent 80%);
+  transform: translate3d(-120%, 0, 0);
+  animation: skeletonSheen 1100ms var(--ease) both;
+}
+@keyframes skeletonSheen {
+  from { transform: translate3d(-120%, 0, 0); }
+  to   { transform: translate3d(120%, 0, 0); }
+}
+
+/* ---- 笔画勾选：一笔描出来，不是突然冒出来 ---- */
+.cbox {
+  position: relative;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease), transform var(--dur) var(--ease-out);
+}
+.cbox.on {
+  border-color: var(--accent);
+  background: var(--accent-a2);
+}
+.cbox svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.cbox path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 18;
+  stroke-dashoffset: 18;
+}
+.cbox.on path {
+  animation: draw 280ms var(--ease) forwards;
+}
+
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* ---- 汉堡变叉：还是那三条线，只是挪位置 ---- */
+.burger {
+  position: relative;
+  width: 26px;
+  height: 26px;
+}
+.burger i {
+  position: absolute;
+  left: 6px;
+  width: 14px;
+  height: 1.6px;
+  border-radius: var(--r-hair);
+  background: currentColor;
+  transition: transform 260ms var(--ease-out), opacity 140ms linear;
+}
+.burger i:nth-child(1) {
+  top: 8px;
+}
+.burger i:nth-child(2) {
+  top: 12.2px;
+}
+.burger i:nth-child(3) {
+  top: 16.4px;
+}
+.burger.on i:nth-child(1) {
+  transform: translate3d(0, 4.2px, 0) rotate(45deg);
+}
+.burger.on i:nth-child(2) {
+  opacity: 0;
+}
+.burger.on i:nth-child(3) {
+  transform: translate3d(0, -4.2px, 0) rotate(-45deg);
+}
+
+/* ---- 抽屉：从齿轮那儿长出来；关闭也走同一套曲线 ---- */
+.drawer {
+  transform-origin: var(--ox, 100%) var(--oy, 0%);
+}
+.drawer {
+  transform: translate3d(0, calc(var(--dy, 0px) + 10px), 0) scale(calc(1 - var(--squash, 0) * 0.012));
+}
+.drawer.on {
+  transform: translate3d(0, var(--dy, 0px), 0) scale(calc(1 - var(--squash, 0) * 0.012));
+}
+.drawer.drag {
+  transition: none;
+  animation: none;
+}
+.drawer .grab {
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+}
+.drawer .grab i {
+  width: 38px;
+  height: 3px;
+  border-radius: var(--r-hair);
+  background: var(--line);
+}
+
+/* ---- 思考中：静态点数，不呼吸；出现时淡一下 ---- */
+
+.think-head {
+  margin-bottom: 2px;
+  opacity: 0.85;
+}
+.think-live {
+  max-height: 148px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  scrollbar-width: thin;
+}
+
+/* ---- 液态 tab：指示块只做 translate3d + scaleX，不改 left/width ---- */
+.tabs {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  padding: var(--sp-3) var(--sp-4) var(--sp-3);
+  border-bottom: 1px solid var(--hair);
+}
+.tabs .ind {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  width: 52px;
+  height: 30px;
+  border-radius: var(--r-ctl);
+  background: var(--accent-a2);
+  transform-origin: center;
+  transform: translate3d(14px, 0, 0);
+  transition: transform 360ms var(--ease-out);
+  z-index: 0;
+}
+.tabs .tab {
+  position: relative;
+  z-index: 1;
+  padding: var(--sp-2) var(--sp-4);
+  height: 30px;
+  border-radius: var(--r-ctl);
+  font-size: var(--fs-2);
+  color: var(--dim);
+  transition: color 200ms var(--ease);
+}
+.tabs .tab.on {
+  color: var(--accent);
+}
+
+.pane {
+  display: none;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.pane.on {
+  display: flex;
+}
+
+/* ---- 模型池：滚动聚焦，两头虚一点 ---- */
+.pool-scroll {
+  max-height: 42vh;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.pool .row2 {
+  opacity: calc(0.68 + var(--focus, 0.5) * 0.32);
+  transition: opacity 120ms linear;
+}
+
+/* ---- 果冻开关：滑块只走 transform，拉伸用 scaleX，不改 left/width ---- */
+.jelly {
+  position: relative;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 24px;
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  transition: background 200ms var(--ease), border-color 200ms var(--ease);
+}
+.jelly i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  transform-origin: left center;
+  transform: translate3d(0, 0, 0);
+  background: var(--dim);
+  transition: transform 250ms var(--ease-out), background 200ms var(--ease);
+}
+.jelly.on {
+  background: var(--accent-a2);
+  border-color: var(--accent-a4);
+}
+.jelly.on i {
+  transform: translate3d(20px, 0, 0);
+  background: var(--accent);
+}
+.jelly:active i {
+  transform: translate3d(0, 0, 0) scaleX(1.35);
+}
+.jelly.on:active i {
+  transform: translate3d(16px, 0, 0) scaleX(1.35);
+}
+
+/* ---- 液态滑块：拖动连续跟手，松手才吸附档位 ---- */
+.slider {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.slider input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1 1 auto;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+  outline: none;
+}
+.slider input[type="range"]:active {
+  cursor: grabbing;
+}
+.slider input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg,
+    var(--accent) 0 calc(var(--p, 0.5) * 100%),
+    var(--line) calc(var(--p, 0.5) * 100%) 100%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.38), 0 0 0 1px var(--accent-a1);
+}
+.slider input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg,
+    var(--accent) 0 calc(var(--p, 0.5) * 100%),
+    var(--line) calc(var(--p, 0.5) * 100%) 100%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.38), 0 0 0 1px var(--accent-a1);
+}
+.slider input[type="range"]::-moz-range-progress {
+  background: transparent;
+}
+.slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: 0 0 0 4px var(--accent-a2), 0 2px 5px rgba(0, 0, 0, 0.34);
+  transition: box-shadow 160ms var(--ease), transform 120ms var(--ease);
+}
+.slider input[type="range"]:hover::-webkit-slider-thumb, .slider input[type="range"]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 5px var(--accent-a2), 0 2px 7px rgba(0, 0, 0, 0.38);
+}
+.slider input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.16);
+}
+.slider input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: 0 0 0 4px var(--accent-a2), 0 2px 5px rgba(0, 0, 0, 0.34);
+  transition: box-shadow 160ms var(--ease), transform 120ms var(--ease);
+}
+.slider input[type="range"]:hover::-moz-range-thumb, .slider input[type="range"]:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 5px var(--accent-a2), 0 2px 7px rgba(0, 0, 0, 0.38);
+}
+.slider input[type="range"]:active::-moz-range-thumb {
+  transform: scale(1.16);
+}
+.slider input[type="range"]:focus-visible {
+  outline: 2px solid var(--accent-a4);
+  outline-offset: 5px;
+  border-radius: var(--r-pill);
+}
+.slider .val {
+  font-size: var(--fs-2);
+  color: var(--dim);
+  min-width: 76px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.switch-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+.note {
+  margin: 0;
+  font-size: var(--fs-1);
+  color: var(--faint);
+  line-height: 1.55;
+}
+
+/* ---- 思考折叠：流里没带思考时，末尾折成一块点开看 ---- */
+.think-fold {
+  font-size: var(--fs-1);
+}
+@keyframes caretIn {
+  from { opacity: 0; transform: scaleY(0.55); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---- 提示条：倒计时只缩 transform，走完自己退；不逐帧写 style ---- */
+@keyframes toastBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* 侧栏不可见时只暂停常驻装饰，不改变展开时看到的效果。 */
+#app.anim-offscreen .marq-track.run, #app.anim-offscreen .hero-beam {
+  animation-play-state: paused;
+}
+
+/* 品牌标常驻旋转：11 圈速恒定，离屏与减少动态时停。 */
+@keyframes m400-spin {
+  to { transform: rotate(1turn); }
+}
+@keyframes m400-wait-spin {
+  to { transform: rotate(1turn); }
+}

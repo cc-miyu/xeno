@@ -1,0 +1,35 @@
+{
+  "id": "screen.vision",
+  "version": "27.3.0",
+  "envelope": {
+    "args": "array",
+    "returns": "any",
+    "maxArgsBytes": 65536
+  },
+  "ops": {
+    "capture": {
+      "args": "array",
+      "returns": "any"
+    },
+    "run": {
+      "args": "array",
+      "returns": "any"
+    },
+    "stop": {
+      "args": "array",
+      "returns": "any"
+    },
+    "stopAll": {
+      "args": "array",
+      "returns": "any"
+    },
+    "live": {
+      "args": "array",
+      "returns": "any"
+    },
+    "gpuInfo": {
+      "args": "array",
+      "returns": "any"
+    }
+  }
+}

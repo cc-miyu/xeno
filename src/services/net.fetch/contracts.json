@@ -1,0 +1,23 @@
+{
+  "id": "net.fetch",
+  "version": "27.3.0",
+  "envelope": {
+    "args": "array",
+    "returns": "any",
+    "maxArgsBytes": 65536
+  },
+  "ops": {
+    "fetchText": {
+      "args": "array",
+      "returns": "any"
+    },
+    "search": {
+      "args": "array",
+      "returns": "any"
+    },
+    "postJSON": {
+      "args": "array",
+      "returns": "any"
+    }
+  }
+}

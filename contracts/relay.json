@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "defaultPort": 49380,
+  "defaultCallTimeoutSec": 20,
+  "maxMessageBytes": 262144,
+  "paths": {
+    "attach": "/attach",
+    "call": "/call",
+    "reply": "/reply",
+    "status": "/status",
+    "ocr": "/ocr"
+  },
+  "pathNotes": {
+    "attach": "扩展 ← 运行时 搭长连",
+    "call": "运行时 → 扩展 派活",
+    "reply": "扩展 → 运行时 回执",
+    "status": "健康探针，?token= 可选",
+    "ocr": "扩展 → 运行时 送图取字；不在长连里，独立 POST，超时 12s"
+  },
+  "commandFrame": {
+    "fields": [
+      "id",
+      "cmd",
+      "body"
+    ],
+    "required": [
+      "id",
+      "cmd"
+    ]
+  },
+  "replyFrame": {
+    "fields": [
+      "id",
+      "ok",
+      "text"
+    ],
+    "required": [
+      "id",
+      "ok"
+    ]
+  },
+  "status": {
+    "fields": [
+      "ok",
+      "attached",
+      "pending",
+      "version",
+      "product"
+    ],
+    "required": [
+      "ok",
+      "attached",
+      "pending",
+      "product"
+    ]
+  }
+}

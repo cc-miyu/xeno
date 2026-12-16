@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "miyu-runtime"
+version = "27.3.0"
+description = "Miyu 侧栏的本机运行时：中转、命令、部署与体检"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+miyu-sidebar = "miyu.cli:main"
+miyu-daemon = "miyu.server:main"
+
+[tool.setuptools]
+packages = ["miyu"]

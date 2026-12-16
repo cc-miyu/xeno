@@ -1,0 +1,17 @@
+{
+  "id": "agent.scheduler",
+  "description": "排队与并发：一轮只许一个 turn，工具按串并行发牌，停止统一收口",
+  "version": "27.3.0",
+  "provides": [
+    "call"
+  ],
+  "requires": [
+    "transport.gateway"
+  ],
+  "grants": {
+    "transport.gateway": [
+      "call"
+    ]
+  },
+  "services": []
+}

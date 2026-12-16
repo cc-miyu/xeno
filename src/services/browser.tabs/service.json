@@ -1,0 +1,21 @@
+{
+  "id": "browser.tabs",
+  "description": "标签页与窗口：开/关/切/查，把 tabId 解析成可操作的内容页",
+  "version": "27.3.0",
+  "provides": [
+    "current",
+    "ask",
+    "open",
+    "tab",
+    "back",
+    "html",
+    "control",
+    "storage",
+    "data"
+  ],
+  "requires": [],
+  "grants": {},
+  "services": [
+    "browser"
+  ]
+}

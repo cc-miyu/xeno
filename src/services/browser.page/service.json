@@ -1,0 +1,13 @@
+{
+  "id": "browser.page",
+  "description": "页面动作本体：read/click/type/wait/storage 与元素编号失效判定",
+  "version": "27.3.0",
+  "provides": [
+    "install",
+    "ping",
+    "handle"
+  ],
+  "requires": [],
+  "grants": {},
+  "services": []
+}

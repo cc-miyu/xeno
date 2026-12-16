@@ -1,0 +1,925 @@
+{
+  "at": "2026-12-12T13:57:07.821Z",
+  "historyChars": 24000,
+  "turns": 100,
+  "stats": {
+    "target": 0.96,
+    "requests": 100,
+    "hits": 99,
+    "hitRate": 0.99,
+    "tokenHitRate": 0.972744,
+    "inputTokens": 1267382,
+    "cachedTokens": 1232838,
+    "steadyRequests": 99,
+    "steadyHits": 99,
+    "steadyHitRate": 1,
+    "steadyTokenHitRate": 0.973746,
+    "coldStarts": 1,
+    "ok": true,
+    "tokenOk": true,
+    "minSteady": 24
+  },
+  "minSteadyRate": 0.782779,
+  "perTurn": [
+    {
+      "turn": 1,
+      "messages": 2,
+      "cached": 0,
+      "total": 1305,
+      "rate": 0,
+      "hit": false,
+      "cold": true
+    },
+    {
+      "turn": 2,
+      "messages": 4,
+      "cached": 1200,
+      "total": 1533,
+      "rate": 0.782779,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 3,
+      "messages": 6,
+      "cached": 1428,
+      "total": 1761,
+      "rate": 0.810903,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 4,
+      "messages": 8,
+      "cached": 1656,
+      "total": 1989,
+      "rate": 0.832579,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 5,
+      "messages": 10,
+      "cached": 1884,
+      "total": 2217,
+      "rate": 0.849797,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 6,
+      "messages": 12,
+      "cached": 2112,
+      "total": 2445,
+      "rate": 0.863804,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 7,
+      "messages": 14,
+      "cached": 2340,
+      "total": 2673,
+      "rate": 0.875421,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 8,
+      "messages": 16,
+      "cached": 2568,
+      "total": 2901,
+      "rate": 0.885212,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 9,
+      "messages": 18,
+      "cached": 2796,
+      "total": 3129,
+      "rate": 0.893576,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 10,
+      "messages": 20,
+      "cached": 3024,
+      "total": 3358,
+      "rate": 0.900536,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 11,
+      "messages": 22,
+      "cached": 3252,
+      "total": 3588,
+      "rate": 0.906355,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 12,
+      "messages": 24,
+      "cached": 3482,
+      "total": 3818,
+      "rate": 0.911996,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 13,
+      "messages": 26,
+      "cached": 3712,
+      "total": 4048,
+      "rate": 0.916996,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 14,
+      "messages": 28,
+      "cached": 3942,
+      "total": 4278,
+      "rate": 0.921459,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 15,
+      "messages": 30,
+      "cached": 4172,
+      "total": 4508,
+      "rate": 0.925466,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 16,
+      "messages": 32,
+      "cached": 4402,
+      "total": 4738,
+      "rate": 0.929084,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 17,
+      "messages": 34,
+      "cached": 4632,
+      "total": 4968,
+      "rate": 0.932367,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 18,
+      "messages": 36,
+      "cached": 4862,
+      "total": 5198,
+      "rate": 0.93536,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 19,
+      "messages": 38,
+      "cached": 5092,
+      "total": 5428,
+      "rate": 0.938099,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 20,
+      "messages": 40,
+      "cached": 5322,
+      "total": 5658,
+      "rate": 0.940615,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 21,
+      "messages": 42,
+      "cached": 5552,
+      "total": 5888,
+      "rate": 0.942935,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 22,
+      "messages": 44,
+      "cached": 5782,
+      "total": 6118,
+      "rate": 0.94508,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 23,
+      "messages": 46,
+      "cached": 6012,
+      "total": 6348,
+      "rate": 0.94707,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 24,
+      "messages": 48,
+      "cached": 6242,
+      "total": 6578,
+      "rate": 0.948921,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 25,
+      "messages": 50,
+      "cached": 6472,
+      "total": 6808,
+      "rate": 0.950646,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 26,
+      "messages": 52,
+      "cached": 6702,
+      "total": 7038,
+      "rate": 0.952259,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 27,
+      "messages": 54,
+      "cached": 6932,
+      "total": 7268,
+      "rate": 0.95377,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 28,
+      "messages": 56,
+      "cached": 7162,
+      "total": 7498,
+      "rate": 0.955188,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 29,
+      "messages": 58,
+      "cached": 7392,
+      "total": 7728,
+      "rate": 0.956522,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 30,
+      "messages": 60,
+      "cached": 7622,
+      "total": 7958,
+      "rate": 0.957778,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 31,
+      "messages": 62,
+      "cached": 7852,
+      "total": 8188,
+      "rate": 0.958964,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 32,
+      "messages": 64,
+      "cached": 8082,
+      "total": 8418,
+      "rate": 0.960086,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 33,
+      "messages": 66,
+      "cached": 8312,
+      "total": 8648,
+      "rate": 0.961147,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 34,
+      "messages": 68,
+      "cached": 8542,
+      "total": 8878,
+      "rate": 0.962154,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 35,
+      "messages": 70,
+      "cached": 8772,
+      "total": 9108,
+      "rate": 0.963109,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 36,
+      "messages": 72,
+      "cached": 9002,
+      "total": 9338,
+      "rate": 0.964018,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 37,
+      "messages": 74,
+      "cached": 9232,
+      "total": 9568,
+      "rate": 0.964883,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 38,
+      "messages": 76,
+      "cached": 9462,
+      "total": 9798,
+      "rate": 0.965707,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 39,
+      "messages": 78,
+      "cached": 9692,
+      "total": 10028,
+      "rate": 0.966494,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 40,
+      "messages": 80,
+      "cached": 9922,
+      "total": 10258,
+      "rate": 0.967245,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 41,
+      "messages": 82,
+      "cached": 10152,
+      "total": 10488,
+      "rate": 0.967963,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 42,
+      "messages": 84,
+      "cached": 10382,
+      "total": 10718,
+      "rate": 0.968651,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 43,
+      "messages": 86,
+      "cached": 10612,
+      "total": 10948,
+      "rate": 0.969309,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 44,
+      "messages": 88,
+      "cached": 10842,
+      "total": 11178,
+      "rate": 0.969941,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 45,
+      "messages": 90,
+      "cached": 11072,
+      "total": 11408,
+      "rate": 0.970547,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 46,
+      "messages": 92,
+      "cached": 11302,
+      "total": 11638,
+      "rate": 0.971129,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 47,
+      "messages": 94,
+      "cached": 11532,
+      "total": 11868,
+      "rate": 0.971689,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 48,
+      "messages": 96,
+      "cached": 11762,
+      "total": 12098,
+      "rate": 0.972227,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 49,
+      "messages": 98,
+      "cached": 11992,
+      "total": 12328,
+      "rate": 0.972745,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 50,
+      "messages": 100,
+      "cached": 12222,
+      "total": 12558,
+      "rate": 0.973244,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 51,
+      "messages": 102,
+      "cached": 12452,
+      "total": 12788,
+      "rate": 0.973725,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 52,
+      "messages": 104,
+      "cached": 12682,
+      "total": 13018,
+      "rate": 0.97419,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 53,
+      "messages": 106,
+      "cached": 12912,
+      "total": 13248,
+      "rate": 0.974638,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 54,
+      "messages": 108,
+      "cached": 13142,
+      "total": 13478,
+      "rate": 0.97507,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 55,
+      "messages": 110,
+      "cached": 13372,
+      "total": 13708,
+      "rate": 0.975489,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 56,
+      "messages": 112,
+      "cached": 13602,
+      "total": 13938,
+      "rate": 0.975893,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 57,
+      "messages": 114,
+      "cached": 13832,
+      "total": 14168,
+      "rate": 0.976285,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 58,
+      "messages": 116,
+      "cached": 14062,
+      "total": 14398,
+      "rate": 0.976663,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 59,
+      "messages": 118,
+      "cached": 14292,
+      "total": 14628,
+      "rate": 0.97703,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 60,
+      "messages": 120,
+      "cached": 14522,
+      "total": 14858,
+      "rate": 0.977386,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 61,
+      "messages": 122,
+      "cached": 14752,
+      "total": 15088,
+      "rate": 0.977731,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 62,
+      "messages": 124,
+      "cached": 14982,
+      "total": 15318,
+      "rate": 0.978065,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 63,
+      "messages": 126,
+      "cached": 15212,
+      "total": 15548,
+      "rate": 0.97839,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 64,
+      "messages": 128,
+      "cached": 15442,
+      "total": 15778,
+      "rate": 0.978705,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 65,
+      "messages": 130,
+      "cached": 15672,
+      "total": 16008,
+      "rate": 0.97901,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 66,
+      "messages": 132,
+      "cached": 15902,
+      "total": 16238,
+      "rate": 0.979308,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 67,
+      "messages": 134,
+      "cached": 16132,
+      "total": 16468,
+      "rate": 0.979597,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 68,
+      "messages": 136,
+      "cached": 16362,
+      "total": 16698,
+      "rate": 0.979878,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 69,
+      "messages": 138,
+      "cached": 16592,
+      "total": 16928,
+      "rate": 0.980151,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 70,
+      "messages": 140,
+      "cached": 16822,
+      "total": 17158,
+      "rate": 0.980417,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 71,
+      "messages": 142,
+      "cached": 17052,
+      "total": 17388,
+      "rate": 0.980676,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 72,
+      "messages": 144,
+      "cached": 17282,
+      "total": 17618,
+      "rate": 0.980929,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 73,
+      "messages": 146,
+      "cached": 17512,
+      "total": 17848,
+      "rate": 0.981174,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 74,
+      "messages": 148,
+      "cached": 17742,
+      "total": 18078,
+      "rate": 0.981414,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 75,
+      "messages": 150,
+      "cached": 17972,
+      "total": 18308,
+      "rate": 0.981647,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 76,
+      "messages": 152,
+      "cached": 18202,
+      "total": 18538,
+      "rate": 0.981875,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 77,
+      "messages": 154,
+      "cached": 18432,
+      "total": 18768,
+      "rate": 0.982097,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 78,
+      "messages": 156,
+      "cached": 18662,
+      "total": 18998,
+      "rate": 0.982314,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 79,
+      "messages": 158,
+      "cached": 18892,
+      "total": 19228,
+      "rate": 0.982525,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 80,
+      "messages": 160,
+      "cached": 19122,
+      "total": 19458,
+      "rate": 0.982732,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 81,
+      "messages": 162,
+      "cached": 19352,
+      "total": 19688,
+      "rate": 0.982934,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 82,
+      "messages": 164,
+      "cached": 19582,
+      "total": 19918,
+      "rate": 0.983131,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 83,
+      "messages": 166,
+      "cached": 19812,
+      "total": 20148,
+      "rate": 0.983323,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 84,
+      "messages": 168,
+      "cached": 20042,
+      "total": 20378,
+      "rate": 0.983512,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 85,
+      "messages": 170,
+      "cached": 20272,
+      "total": 20608,
+      "rate": 0.983696,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 86,
+      "messages": 172,
+      "cached": 20502,
+      "total": 20838,
+      "rate": 0.983876,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 87,
+      "messages": 174,
+      "cached": 20732,
+      "total": 21068,
+      "rate": 0.984052,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 88,
+      "messages": 176,
+      "cached": 20962,
+      "total": 21298,
+      "rate": 0.984224,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 89,
+      "messages": 178,
+      "cached": 21192,
+      "total": 21528,
+      "rate": 0.984392,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 90,
+      "messages": 180,
+      "cached": 21422,
+      "total": 21758,
+      "rate": 0.984557,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 91,
+      "messages": 182,
+      "cached": 21652,
+      "total": 21988,
+      "rate": 0.984719,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 92,
+      "messages": 184,
+      "cached": 21882,
+      "total": 22218,
+      "rate": 0.984877,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 93,
+      "messages": 186,
+      "cached": 22112,
+      "total": 22448,
+      "rate": 0.985032,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 94,
+      "messages": 188,
+      "cached": 22342,
+      "total": 22678,
+      "rate": 0.985184,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 95,
+      "messages": 190,
+      "cached": 22572,
+      "total": 22908,
+      "rate": 0.985333,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 96,
+      "messages": 192,
+      "cached": 22802,
+      "total": 23138,
+      "rate": 0.985478,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 97,
+      "messages": 194,
+      "cached": 23032,
+      "total": 23368,
+      "rate": 0.985621,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 98,
+      "messages": 196,
+      "cached": 23262,
+      "total": 23598,
+      "rate": 0.985762,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 99,
+      "messages": 198,
+      "cached": 23492,
+      "total": 23828,
+      "rate": 0.985899,
+      "hit": true,
+      "cold": false
+    },
+    {
+      "turn": 100,
+      "messages": 200,
+      "cached": 23722,
+      "total": 24059,
+      "rate": 0.985993,
+      "hit": true,
+      "cold": false
+    }
+  ]
+}

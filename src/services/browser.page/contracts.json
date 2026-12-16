@@ -1,0 +1,23 @@
+{
+  "id": "browser.page",
+  "version": "27.3.0",
+  "envelope": {
+    "args": "array",
+    "returns": "any",
+    "maxArgsBytes": 65536
+  },
+  "ops": {
+    "install": {
+      "args": "array",
+      "returns": "any"
+    },
+    "ping": {
+      "args": "array",
+      "returns": "any"
+    },
+    "handle": {
+      "args": "array",
+      "returns": "any"
+    }
+  }
+}

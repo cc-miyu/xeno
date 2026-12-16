@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "storageKey": "miyu.cfg",
+  "fields": {
+    "baseUrl": {
+      "rule": "url",
+      "def": "https://open.bigmodel.cn/api/paas/v4",
+      "max": 200
+    },
+    "key": {
+      "rule": "secret",
+      "def": "",
+      "max": 200
+    },
+    "zenKey": {
+      "rule": "secret",
+      "def": "",
+      "max": 200
+    },
+    "openrouterKey": {
+      "rule": "secret",
+      "def": "",
+      "max": 200
+    },
+    "xfyunKey": {
+      "rule": "secret",
+      "def": "",
+      "max": 200
+    },
+    "ocBase": {
+      "rule": "url",
+      "def": "http://127.0.0.1:49375",
+      "max": 200
+    },
+    "ocKey": {
+      "rule": "secret",
+      "def": "",
+      "max": 200
+    },
+    "ocModel": {
+      "rule": "slug",
+      "def": "",
+      "max": 80,
+      "charset": "\\w\\-.:/"
+    },
+    "ocAgent": {
+      "rule": "slug",
+      "def": "",
+      "max": 40,
+      "charset": "\\w\\-.:/"
+    },
+    "providers": {
+      "rule": "rawArray",
+      "def": [],
+      "maxItems": 8
+    },
+    "sys": {
+      "rule": "text",
+      "def": "",
+      "max": 20000
+    },
+    "line": {
+      "rule": "ascii",
+      "def": "auto",
+      "max": 40
+    },
+    "toolMode": {
+      "rule": "enum",
+      "def": "auto",
+      "values": [
+        "auto",
+        "off",
+        "all"
+      ]
+    },
+    "think": {
+      "rule": "enum",
+      "def": "off",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "showThink": {
+      "rule": "bool",
+      "def": true
+    },
+    "lanes": {
+      "rule": "stringList",
+      "def": [
+        "big-pickle"
+      ],
+      "maxItems": 12,
+      "max": 80
+    },
+    "mainModel": {
+      "rule": "ascii",
+      "def": "",
+      "max": 80
+    },
+    "remember": {
+      "rule": "bool",
+      "def": false
+    },
+    "maxTokens": {
+      "rule": "int",
+      "def": 0,
+      "min": 0,
+      "max": 1048576
+    },
+    "firstByteMs": {
+      "rule": "int",
+      "def": 10000,
+      "min": 3000,
+      "max": 30000
+    },
+    "requestMs": {
+      "rule": "intEnum",
+      "def": 20000,
+      "values": [
+        0,
+        20000,
+        60000,
+        8000
+      ]
+    },
+    "turnMs": {
+      "rule": "int",
+      "def": 300000,
+      "min": 30000,
+      "max": 1800000
+    },
+    "retries": {
+      "rule": "int",
+      "def": 1,
+      "min": 0,
+      "max": 3
+    },
+    "relayToken": {
+      "rule": "token",
+      "def": "",
+      "max": 64
+    },
+    "relayPort": {
+      "rule": "int",
+      "def": 49380,
+      "min": 1024,
+      "max": 65535
+    },
+    "candidates": {
+      "rule": "int",
+      "def": 2,
+      "min": 1,
+      "max": 4
+    },
+    "hedgeMs": {
+      "rule": "int",
+      "def": 1500,
+      "min": 600,
+      "max": 5000
+    },
+    "toolParallel": {
+      "rule": "int",
+      "def": 2,
+      "min": 1,
+      "max": 4
+    },
+    "stallMs": {
+      "rule": "int",
+      "def": 2500,
+      "min": 800,
+      "max": 15000
+    },
+    "prewarm": {
+      "rule": "bool",
+      "def": true
+    },
+    "localFast": {
+      "rule": "bool",
+      "def": true
+    },
+    "schema": {
+      "rule": "int",
+      "def": 4,
+      "min": 1,
+      "max": 4
+    }
+  },
+  "migrations": [
+    {
+      "from": 0,
+      "to": 2,
+      "renames": {
+        "raceLanes": "candidates"
+      }
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "renames": {
+        "raceLanes": "candidates"
+      }
+    }
+  ]
+}

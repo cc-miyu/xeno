@@ -1,0 +1,19 @@
+{
+  "id": "relay.host",
+  "version": "27.3.0",
+  "envelope": {
+    "args": "array",
+    "returns": "any",
+    "maxArgsBytes": 65536
+  },
+  "ops": {
+    "status": {
+      "args": "array",
+      "returns": "any"
+    },
+    "serve": {
+      "args": "array",
+      "returns": "any"
+    }
+  }
+}

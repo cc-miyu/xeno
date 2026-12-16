@@ -1,0 +1,1511 @@
+/* styles/aurora.css — 19.1 青瓷视觉层：墨青、冷白、青瓷绿。
+ * 不用蓝紫渐变；层级靠字号、留白和一层 1px 线。
+ * 光斑、倾斜、数字解码仍由 ui.shell 接管；CSS 只做短时入场，不跑无限循环。
+ */
+
+body {
+  background-color: var(--bg);
+  background-image: none;
+}
+
+.app-bg {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.018), transparent 18%),
+    radial-gradient(100% 50% at 50% 0%, var(--accent-a1), transparent 68%);
+}
+
+.brand {
+  gap: var(--sp-3);
+}
+.brand .mark {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-box);
+  color: var(--accent);
+  background: var(--accent-a1);
+  box-shadow: inset 0 0 0 1px var(--accent-a3);
+}
+.brand .mark svg {
+  width: 18px;
+  height: 18px;
+}
+.brand .dot.bad + .mark-400 {
+  box-shadow: 0 0 10px var(--err-a3), inset 0 1px var(--hl-2);
+}
+.brand .mark.mark-400 {
+  width: 15px;
+  height: 15px;
+  min-width: 15px;
+  flex: 0 0 15px;
+  border: 0;
+  border-radius: var(--r-brand);
+  background: conic-gradient(from 210deg, var(--accent), var(--warn), var(--accent));
+  box-shadow: 0 0 10px var(--accent-a4), inset 0 1px var(--hl-2);
+  position: relative;
+  overflow: hidden;
+  animation: m400-spin 11s linear infinite;
+}
+.brand .mark.mark-400::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), transparent 48%);
+  pointer-events: none;
+}
+/* 侧栏不可见时暂停；展开后仍是常驻旋转。 */
+#app.anim-offscreen .brand .mark.mark-400,
+#app.anim-offscreen .m-wait-cell {
+  animation-play-state: paused;
+}
+.brand-text small {
+  color: var(--faint);
+  font-size: var(--fs-1);
+  letter-spacing: 0;
+}
+.brand .dot {
+  display: none;
+}
+.dot {
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+  box-shadow: none;
+}
+.dot.idle {
+  opacity: 0.8;
+}
+.model-wrap {
+  border-color: var(--line-ui);
+  background: rgba(255, 255, 255, 0.025);
+  border-radius: var(--r-ctl);
+  height: 30px;
+  max-width: 210px;
+  padding: 0 var(--sp-2) 0 var(--sp-3);
+}
+.model-wrap:hover {
+  border-color: var(--line-strong);
+  background: var(--panel-2);
+}
+.model-trigger {
+  color: var(--text);
+  font-size: var(--fs-1);
+}
+.model-chev {
+  opacity: 0.55;
+}
+.model-menu {
+  border-radius: var(--r-box);
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+  box-shadow: var(--sh-3);
+}
+
+/* 导航：只有一条底线和一个短下划，不套第二层胶囊。 */
+.nav {
+  position: relative;
+}
+.nav .read-line {
+  position: absolute;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(var(--read-nav, 0));
+  transform-origin: 0 50%;
+}
+.nav-tab {
+  flex: none;
+  white-space: nowrap;
+  color: var(--dim);
+  font-weight: 600;
+  letter-spacing: 0;
+  background: transparent;
+}
+.nav-tab.on::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: -1px;
+  width: auto;
+  height: 1px;
+  border-radius: 0;
+  background: var(--accent);
+  box-shadow: none;
+}
+.nav-meta {
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - var(--sp-2)), transparent);
+  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - var(--sp-2)), transparent);
+  min-width: 0;
+  color: var(--faint);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.marq-track {
+  display: inline-block;
+  white-space: nowrap;
+}
+.marq-track i {
+  font-style: normal;
+}
+/* 状态条是状态，不是跑马灯：只留第一条，静止。 */
+.marq-track i + i {
+  display: none;
+}
+.marq-track.run {
+  animation: none;
+}
+.palette-open {
+  flex: none;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--line-ui);
+  color: var(--dim);
+  font-size: var(--fs-1);
+}
+.palette-open:hover {
+  color: var(--text);
+  border-color: var(--line-strong);
+  background: var(--hair);
+}
+
+.stream {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--sp-5) var(--sp-5) var(--sp-3);
+}
+.stream .welcome {
+  margin-block: auto;
+}
+.stream .inner {
+  gap: var(--sp-5);
+}
+.welcome {
+  gap: var(--sp-6);
+  padding: var(--sp-3) 2px var(--sp-4);
+}
+
+/* 首屏：一块安静的起始区。只有一层边界，命令是唯一主角。 */
+.hero {
+  position: relative;
+  isolation: auto;
+  transform: none;
+  transition: none;
+}
+.hero::after {
+  display: none;
+}
+.hero-beam, .hero-rule {
+  display: none;
+}
+.hero:hover {
+  border-color: transparent;
+}
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+}
+.hero-kicker {
+  display: block;
+  color: var(--faint);
+  font: 500 var(--fs-1)/1.4 ui-monospace, Menlo, monospace;
+  letter-spacing: 0.08em;
+}
+.hero h2 {
+  margin: var(--sp-3) 0 0;
+  min-height: 0;
+  max-width: 13.5em;
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  color: var(--text);
+  text-wrap: balance;
+}
+.write-caret {
+  display: inline-block;
+  width: 1px;
+  height: 0.86em;
+  margin-left: var(--sp-1);
+  vertical-align: -0.04em;
+  background: var(--accent);
+  opacity: 0.7;
+  transition: opacity 180ms var(--ease);
+}
+.hero h2.done .write-caret {
+  opacity: 0;
+}
+.hero p {
+  margin: var(--sp-3) 0 0;
+  max-width: 32em;
+  color: var(--dim);
+  text-wrap: pretty;
+}
+.metrics {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-start;
+  padding: var(--sp-4) 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.metrics > div {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  padding-right: 36px;
+}
+.metrics > div:nth-child(3) {
+  gap: var(--sp-1);
+}
+.metrics b {
+  color: var(--text);
+  font: 600 var(--fs-4)/1 ui-monospace, Menlo, monospace;
+  letter-spacing: -0.02em;
+}
+.metrics span {
+  margin-top: 0;
+  color: var(--faint);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+/* 建议：不是一张营销卡，是一条条可读的动作。 */
+.welcome .suggest {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+.welcome .suggest::before {
+  content: "// 可执行的";
+  display: block;
+  padding: var(--sp-3) 0 var(--sp-1);
+  color: var(--faint);
+  font: 500 var(--fs-1)/1.4 ui-monospace, Menlo, monospace;
+  letter-spacing: 0.08em;
+}
+.welcome .suggest button {
+  min-height: 44px;
+  padding: var(--sp-3) 0;
+  gap: var(--sp-3);
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  border-bottom: 1px solid var(--hair);
+}
+.welcome .suggest button i {
+  flex: 0 0 20px;
+  color: var(--faint);
+  font: 500 var(--fs-1)/1 ui-monospace, Menlo, monospace;
+  font-style: normal;
+  letter-spacing: 0;
+}
+.welcome .suggest button:hover {
+  background: rgba(255, 255, 255, 0.025);
+  transform: none;
+  box-shadow: none;
+}
+/* 主入口不是三张等权列表：先把“读这一页”做成一块可点的面。 */
+.welcome .suggest button.primary {
+  min-height: 64px;
+  margin: var(--sp-3) 0 var(--sp-1);
+  padding: var(--sp-4) var(--sp-4);
+  gap: var(--sp-3);
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  border: 1px solid var(--accent-a4);
+}
+.welcome .suggest button.primary i {
+  color: var(--accent);
+  font-size: var(--fs-1);
+}
+.welcome .suggest button.primary b {
+  font-size: var(--fs-2);
+  font-weight: 600;
+}
+.welcome .suggest button.primary span {
+  color: var(--accent-dim);
+}
+.welcome .suggest button.primary:hover {
+  border-color: var(--accent);
+  background: var(--panel-3);
+}
+.welcome .suggest button + button {
+  border-top: 0;
+}
+.welcome .suggest b {
+  color: var(--text);
+  font-size: var(--fs-2);
+  font-weight: 600;
+}
+.welcome .suggest span {
+  color: var(--faint);
+  font-size: var(--fs-1);
+}
+
+.bubble.ai .head b {
+  color: var(--dim);
+}
+.stream-caret {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+/* 输入坞：一张安静的底板，里面不再套线。 */
+.composer {
+  margin: 0 var(--sp-3) var(--sp-3);
+  padding: var(--sp-3) var(--sp-3) var(--sp-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-box);
+  gap: var(--sp-1);
+}
+.composer:focus-within {
+  transform: none;
+}
+.composer textarea {
+  min-height: 38px;
+  padding: var(--sp-1) var(--sp-2);
+  font-size: var(--fs-2);
+  line-height: 1.6;
+}
+.composer textarea::placeholder {
+  color: var(--faint);
+}
+
+.dock {
+  gap: 2px;
+  padding: 0;
+}
+.dock-btn {
+  height: 28px;
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-ctl);
+  color: var(--faint);
+  font-size: var(--fs-1);
+  transform-origin: 50% 100%;
+  transform: translate3d(0, var(--dock-y, 0), 0) scale(var(--dock-s, 1));
+  transition: transform 160ms var(--ease-out), color 160ms var(--ease), background 160ms var(--ease);
+}
+.dock-btn svg {
+  width: 13px;
+  height: 13px;
+  opacity: 0.9;
+}
+.dock-btn.live {
+  color: var(--dim);
+}
+.dock-btn.live:hover {
+  color: var(--text);
+  background: var(--hair);
+}
+.dock-btn.live:active {
+  background: var(--hair);
+}
+.hint {
+  font-size: var(--fs-1);
+  color: var(--faint);
+}
+
+/* 主按钮 36px：实心青瓷，按下去先缩再回弹。 */
+.send {
+  height: 36px;
+  border-radius: var(--r-ctl);
+  background: var(--accent);
+  color: var(--bg-deep);
+  font-size: var(--fs-2);
+  font-weight: 600;
+  box-shadow: none;
+}
+.send.round {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--r-send);
+  background: var(--accent);
+  color: var(--ink);
+  box-shadow: none;
+}
+.send .send-arrow {
+  width: 20px;
+  height: 20px;
+  translate: 0.5px 0;
+  fill: currentColor;
+  stroke: none;
+}
+.send:hover {
+  background:linear-gradient(135deg,var(--accent-4) 0%,var(--accent-3) 42%,var(--accent-5) 100%);
+  border-color: transparent;
+  transform: none;
+}
+.send:active {
+  transform: scale(0.94);
+}
+.composer-bar .send {
+  margin-left: auto;
+}
+.send[data-magnetic] {
+  translate: var(--magx, 0px) var(--magy, 0px);
+  transition: translate 180ms var(--ease), transform 160ms var(--ease-out), background 160ms var(--ease);
+}
+/* 往上翻才出现的“最新”，不抢滚动。 */
+.jump {
+  top: -46px;
+  height: 30px;
+  border-radius: var(--r-ctl);
+  border-color: var(--line-ui);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: var(--fs-1);
+  box-shadow: var(--sh-2);
+}
+.jump:hover {
+  background: var(--panel-3);
+  border-color: var(--line-strong);
+}
+
+/* 页脚：快捷键、真实版本。 */
+.foot {
+  border-top-color: var(--hair);
+  color: var(--faint);
+  padding: 0 var(--sp-4) var(--sp-3);
+}
+.foot-keys {
+  color: var(--accent);
+}
+.foot-star {
+  background: var(--line);
+}
+/* 官网入口：25.0 把它从页脚恢复；只开新标签，不在侧栏内展开第二套 DOM。 */
+.foot-motion {
+  flex: none;
+  border: 0;
+  border-radius: 0;
+  min-height: 24px;
+  padding: var(--sp-1) var(--sp-3);
+  color: var(--dim);
+  background: transparent;
+  font: var(--fs-1)/1 ui-monospace, Menlo, monospace;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: color 160ms var(--ease), border-color 160ms var(--ease), background 160ms var(--ease);
+}
+.foot-motion:hover {
+  color: var(--accent);
+  background: transparent;
+}
+.foot-motion .fm-k {
+  color: var(--accent);
+  opacity: 0.62;
+  margin-right: 2px;
+}
+.foot-motion:hover .fm-k {
+  opacity: 1;
+}
+.foot-motion:active {
+  transform: translateY(1px);
+}
+.foot-version b {
+  color: var(--dim);
+}
+
+.drawer .panel {
+  border-radius: var(--r-box);
+}
+.model-item {
+  min-height: 38px;
+  border-radius: var(--r-ctl);
+  border: 0;
+}
+.model-item:hover {
+  background: var(--panel-2);
+}
+.model-item.on {
+  background: var(--accent-a1);
+  box-shadow: inset 2px 0 0 var(--accent);
+  border: 0;
+}
+.model-item.on .model-mark {
+  color: var(--accent);
+}
+
+/* 窄栏页脚不硬塞标语；900px 以下只留真实版本号。 */
+
+/* 09 Parallax：消息流滚动只推一层背景，内容层一动不动。
+ * 这里刻意用 2D 的 translateY：静止时背景是视口大小的整幅纹理，
+ * 一旦写成 translate3d 就会被浏览器提成常驻合成层，4GB + 核显的机器上
+ * 白占一块纹理还要每帧参与合成。滚动期间由 panel-scroll 临时换成 3D、
+ * 停手 220ms 再换回这条 2D，像素完全一致。 */
+.app-bg {
+  transform: translateY(var(--par-y, 0px)) scale(1.04);
+  transform-origin: 50% 0;
+}
+
+/* 底栏：一枚会滑动的液态胶囊。
+ * 只做 240ms 的位移与宽度过渡，不叠模糊、不做无限循环、不留常驻合成层。
+ * 选中态只表达“最近用过的动作”，不是第二个导航状态机。 */
+.composer {
+  border: 0;
+  border-top: 1px solid transparent;
+  border-image: linear-gradient(90deg, rgb(var(--accent-rgb) / .55) 0%, rgb(var(--accent-rgb) / .4) 28%, rgb(var(--accent-rgb) / .14) 66%, transparent 100%) 1;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.composer:focus-within {
+  border-image: linear-gradient(90deg, rgb(var(--accent-rgb) / .92) 0%, rgb(var(--accent-rgb) / .72) 34%, rgb(var(--accent-rgb) / .26) 74%, transparent 100%) 1;
+  box-shadow: none;
+}
+.quick-dock {
+  --quick-sm: 34px;
+  --quick-w: 82px;
+  flex: 0 0 236px;
+  width: 236px;
+  position: relative;
+  gap: var(--sp-1);
+  padding: 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: hidden;
+}
+.quick-dock .dock-btn {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 var(--quick-sm);
+  min-width: 0;
+  height: 28px;
+  padding: 0 var(--sp-2);
+  gap: var(--sp-2);
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  color: var(--dim);
+  background: transparent;
+  overflow: hidden;
+  transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.quick-dock .dock-btn svg {
+  width: 13px;
+  height: 13px;
+  opacity: 0.82;
+}
+.quick-dock .dock-btn span {
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  color: var(--text);
+  font-size: var(--fs-1);
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateX(-3px);
+  transition: opacity var(--dur) var(--ease), transform var(--dur-slow) var(--ease-out);
+}
+.quick-dock .dock-btn:hover {
+  color: var(--text);
+  background: var(--hair);
+}
+.quick-dock .dock-btn.on {
+  flex-basis: var(--quick-w);
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(90deg, rgb(var(--accent-rgb) / .95) 0%, rgb(var(--accent-rgb) / .88) 38%, rgb(var(--accent-rgb) / .42) 72%, rgb(var(--accent-rgb) / .08) 92%, transparent 100%) 1;
+  border-radius: 0;
+  color: var(--text);
+  background: transparent;
+  box-shadow: none;
+}
+.quick-dock .dock-btn.on span {
+  display: block;
+  max-width: 36px;
+  opacity: 1;
+  transform: none;
+}
+.quick-dock .dock-btn.on svg {
+  color: var(--accent);
+  opacity: 0.95;
+}
+.quick-dock .dock-btn:active {
+  transform: scale(0.96);
+}
+
+/* 墨玉玻璃：把三条参考里的“浮动导航 / 胶囊选中 / 暗色玻璃主卡 / 数据胶囊”合成一套。
+ * 仍然不 blur、不叠 backdrop-filter：玻璃感靠半透明渐变、1px 内描边和顶部高光。 */
+.top {
+  margin: 0;
+  padding: 14px 20px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  min-height: 0;
+}
+.top::after {
+  display: none;
+}
+.nav {
+  margin: var(--sp-2) var(--sp-4) 0;
+  padding: var(--sp-1);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  box-shadow: inset 0 1px var(--hl-1);
+  min-height: 36px;
+}
+.nav .read-line {
+  left: 14px;
+  right: 14px;
+  bottom: 2px;
+  opacity: 0.20;
+}
+.nav-tab {
+  height: 28px;
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-1);
+  transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.nav-tab.on {
+  color: var(--text);
+  background: var(--accent-a2);
+  box-shadow: inset 0 1px var(--hl-2);
+}
+.nav-tab.on::after {
+  display: none;
+}
+.nav-tab:hover {
+  color: var(--text);
+}
+.palette-open {
+  height: 26px;
+  border-radius: var(--r-key);
+  border-color: var(--line-ui);
+  background: transparent;
+  color: var(--faint);
+  font-family: ui-monospace, Menlo, monospace;
+}
+.hero {
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 2px solid var(--accent-a4);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: -18%;
+  top: -90px;
+  height: 190px;
+  pointer-events: none;
+  background: none;
+}
+.hero-glow {
+  display: none;
+}
+.hero:hover .hero-glow, .hero:focus-within .hero-glow {
+  opacity: 0.86;
+}
+.hero-copy {
+  padding-right: 30px;
+  transform: translate3d(calc(var(--gx, 0px) * 0.012), calc(var(--gy, 0px) * 0.012), 0);
+  transition: transform 180ms var(--ease);
+}
+.hero h2 {
+  margin-top: var(--sp-3);
+  font-size: var(--fs-4);
+}
+.hero p {
+  font-size: var(--fs-2);
+  line-height: 1.68;
+}
+.metrics {
+  margin-top: 20px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  gap: 0;
+}
+.metrics > div {
+  justify-content: flex-start;
+  gap: var(--sp-2);
+  padding: 0 0 0 14px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.metrics > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.metrics b {
+  font-size: var(--fs-3);
+}
+.metrics span {
+  font-size: var(--fs-1);
+}
+.welcome .suggest {
+  margin-top: 2px;
+  border-top: 0;
+}
+.welcome .suggest::before {
+  padding-top: 2px;
+}
+.welcome .suggest button.primary {
+  border: 0;
+  border-left: 2px solid var(--accent);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* 导航中段的状态字：让胶囊轨道不只剩左右两个端点。 */
+.nav-meta {
+  display: flex;
+  align-items: center;
+  max-width: none;
+  flex: 1 1 auto;
+  margin-left: var(--sp-3);
+  padding-right: var(--sp-2);
+  font-size: var(--fs-1);
+  letter-spacing: 0.08em;
+  opacity: 0.78;
+}
+
+/* 命令面板：暗色玻璃 + 底部常用动作停靠栏。 */
+.palette-card {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-box);
+  background: var(--panel-2);
+  box-shadow: inset 0 1px var(--hl-1), 0 36px 80px -46px #000;
+}
+.palette-backdrop {
+  background: var(--ink);
+}
+.palette-search {
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+}
+.palette-dock {
+  display: flex;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-3);
+  border-top: 1px solid var(--line);
+  background: transparent;
+}
+.palette-dock button {
+  height: 28px;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  color: var(--dim);
+  background: var(--accent-a1);
+  font-size: var(--fs-1);
+  box-shadow: inset 0 1px var(--hl-1);
+}
+.palette-dock button:hover {
+  color: var(--text);
+  border-color: var(--accent-a4);
+  background: var(--accent-a1);
+}
+
+/* 25.0 动效层：把两条参考收成“追光 + 浮线 + 动作卡 + 停靠栏抬升”。
+ * 动作卡只用 transform / opacity / clip-path；不写高度过渡、不测量、不重排。
+ * 五槽循环缩成三张：首屏只有三个动作，硬凑五个槽位会把另外两个动作藏起来。
+ * 动效仍然只在鼠标、键盘、页面可见时发生；没有 infinite、没有 blur、没有 will-change。 */
+.hero-glow {
+  transition: opacity 220ms var(--ease), transform 280ms var(--ease);
+}
+.hero-spot {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 0;
+  width: 196px;
+  height: 196px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.05) 46%, transparent 70%);
+  z-index: 3;
+  /* 居中与跟手合成一条 transform：先位移再居中补偿，避免两条声明互相覆盖。 */
+  transform: translate3d(var(--gx, 0px), var(--gy, 0px), 0) translate(-50%, -50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms var(--ease), transform 240ms var(--ease);
+}
+.hero:hover .hero-spot, .hero:focus-within .hero-spot {
+  opacity: 0.9;
+}
+.hero-strata {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  z-index: 0;
+  display: flex;
+  gap: var(--sp-2);
+  height: 44px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  opacity: 0.34;
+}
+.hero-strata i {
+  display: block;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, var(--accent-a5), transparent);
+  transition: transform 280ms var(--ease);
+}
+.hero-strata i:nth-child(1) {
+  height: 42px;
+  transform: translate3d(0, calc(var(--gy, 0px) * 0.03), 0);
+}
+.hero-strata i:nth-child(2) {
+  height: 27px;
+  transform: translate3d(0, calc(var(--gy, 0px) * -0.05), 0);
+}
+.hero-strata i:nth-child(3) {
+  height: 15px;
+  transform: translate3d(0, calc(var(--gy, 0px) * 0.08), 0);
+}
+
+/* 动作卡：三张卡共用一条 192px 的槽位带。中间展开，上下各一张 34px 标题胶囊。
+ * clip-path 只裁视觉，不参与布局；每张卡的盒子高度始终是 96px，所以切换时
+ * 不会把下面的输入坞推走。 */
+.welcome .suggest.action-deck {
+  position: relative;
+  display: block;
+  height: 192px;
+  margin-top: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+.welcome .suggest.action-deck::before {
+  content: "// 可执行的";
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  padding: 0;
+  color: var(--faint);
+  font: 500 var(--fs-1)/1.4 ui-monospace, Menlo, monospace;
+  letter-spacing: 0.08em;
+}
+.welcome .suggest button.deck-card {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 20px;
+  display: block;
+  width: 100%;
+  height: 96px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text);
+  text-align: left;
+  overflow: hidden;
+  opacity: 0.72;
+  transform: translate3d(0, var(--deck-y, 0px), 0);
+  clip-path: inset(0 0 var(--deck-cut, 62px) 0);
+  transition: transform 340ms var(--ease-out), clip-path 280ms var(--ease), opacity 240ms var(--ease), border-color 180ms var(--ease);
+}
+.welcome .suggest button.deck-card[data-slot="-1"] {
+  --deck-y: 0px;
+  --deck-cut: 62px;
+  z-index: 2;
+}
+.welcome .suggest button.deck-card[data-slot="0"] {
+  --deck-y: 38px;
+  --deck-cut: 0px;
+  z-index: 3;
+  opacity: 1;
+  border-bottom-color: var(--accent-a3);
+  background: rgb(var(--panel-2-rgb) / 0.55);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.welcome .suggest button.deck-card[data-slot="1"] {
+  --deck-y: 138px;
+  --deck-cut: 62px;
+  z-index: 2;
+}
+.welcome .suggest button.deck-card:hover, .welcome .suggest button.deck-card:focus-visible {
+  opacity: 1;
+  border-bottom-color: var(--accent-a4);
+}
+.welcome .suggest button.deck-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--accent-a1);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms var(--ease);
+}
+.welcome .suggest button.deck-card:hover::before, .welcome .suggest button.deck-card:focus-visible::before {
+  opacity: 1;
+}
+.welcome .suggest button.deck-card::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 0;
+  z-index: 2;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--hl-2), transparent);
+}
+.welcome .suggest .deck-card .deck-head {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: var(--sp-3);
+  height: 34px;
+  padding: 0 var(--sp-4);
+  border-bottom: 1px solid var(--accent-a1);
+}
+.welcome .suggest .deck-card .deck-no {
+  color: var(--accent);
+  opacity: 0.5;
+  font: 500 var(--fs-2)/1 ui-monospace, Menlo, monospace;
+  font-style: normal;
+  letter-spacing: 0;
+  min-width: 9px;
+}
+.welcome .suggest .deck-card .deck-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  font-size: var(--fs-2);
+  font-weight: 600;
+}
+.welcome .suggest .deck-card .deck-chev {
+  width: auto;
+  height: auto;
+  margin-left: auto;
+  border: 0;
+  transform: none;
+  opacity: 0.3;
+  color: var(--accent);
+  font: 500 var(--fs-1)/1 ui-monospace, Menlo, monospace;
+  font-style: normal;
+  transition: opacity 180ms var(--ease);
+}
+.welcome .suggest button.deck-card[data-slot="0"] .deck-chev {
+  transform: none;
+  opacity: 0.75;
+}
+.welcome .suggest .deck-card .deck-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  height: 62px;
+  padding: var(--sp-2) var(--sp-4) var(--sp-3) 46px;
+  opacity: 0;
+  transform: translate3d(0, -4px, 0);
+  transition: opacity 100ms var(--ease), transform 140ms var(--ease);
+}
+.welcome .suggest button.deck-card[data-slot="0"] .deck-body {
+  opacity: 1;
+  transform: none;
+  transition: opacity 200ms var(--ease) 60ms, transform 220ms var(--ease-out) 60ms;
+}
+.welcome .suggest .deck-card .deck-desc {
+  display: block;
+  color: var(--dim);
+  font-size: var(--fs-1);
+  line-height: 1.45;
+  white-space: normal;
+}
+.welcome .suggest .deck-card .deck-code {
+  display: block;
+  color: var(--accent-dim);
+  font: 500 var(--fs-1)/1.3 ui-monospace, Menlo, monospace;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+/* 玻璃停靠栏：整条坞抬 1px，像被指尖提起来；不缩放按钮、不挤动底栏。 */
+.quick-dock {
+  transition: transform 180ms var(--ease), box-shadow 200ms var(--ease), border-color 180ms var(--ease);
+}
+.quick-dock:hover, .quick-dock:focus-within {
+  transform: translate3d(0, -1px, 0);
+  border-color: var(--accent-a3);
+  box-shadow: inset 0 1px var(--hl-1), 0 12px 28px -22px #000;
+}
+.palette-dock button {
+  transition: transform 160ms var(--ease), border-color 160ms var(--ease), background 160ms var(--ease);
+}
+.palette-dock button:hover {
+  transform: translate3d(0, -1px, 0);
+}
+
+/* ---------- 窄宽度下的输入坞：五个动作和发送键都要完整露出 ---------- */
+
+/* 减少动态时只停常驻旋转，保留最终静止形态。 */
+
+/* ---------- 断点 ----------
+ * 一个宽度只在这里出现一次。顺序：宽屏专有 → max-width 由宽到窄 →
+ * 精确区间（min+max）→ 高度 → 动效偏好。区间必须排在 max-width 之后，
+ * 否则 360 这种宽度会先命中 341-420 的规则再被 370 覆盖。
+ */
+
+@media (max-width: 900px) {
+  .foot-tag {
+  display: none;
+}
+}
+
+@media (max-width: 370px) {
+  .hint {
+  display: none;
+}
+}
+
+@media (max-width: 360px) {
+  .welcome {
+  gap: var(--sp-5);
+  padding-top: var(--sp-1);
+}
+  .welcome h2 {
+  font-size: var(--fs-4);
+  max-width: 11em;
+}
+  .welcome p {
+  font-size: var(--fs-2);
+}
+  .welcome .suggest button {
+  grid-template-columns: 20px minmax(0, 1fr);
+}
+  .welcome .suggest span {
+  display: none;
+}
+  
+  .foot {
+  padding: 0 var(--sp-3) var(--sp-2);
+}
+  .foot-keys {
+  display: none;
+}
+  .foot-tag {
+  display: none;
+}
+}
+
+@media (max-width: 340px) {
+  .top {
+  gap: var(--sp-2);
+}
+  .quick-dock {
+  --quick-sm: 30px;
+  --quick-w: 70px;
+  --quick-step: 33px;
+}
+  .quick-dock .dock-btn {
+  padding: 0 var(--sp-2);
+}
+  .quick-dock .dock-btn.on {
+  padding: 0 var(--sp-3);
+}
+  .top {
+  margin: var(--sp-2) var(--sp-2) 0;
+  padding: var(--sp-2) var(--sp-3);
+}
+  .nav {
+  margin: var(--sp-2) var(--sp-3) 0;
+}
+  .hero {
+  padding: var(--sp-5) var(--sp-4) var(--sp-4);
+  border-radius: var(--r-box);
+}
+  .hero h2 {
+  font-size: var(--fs-4);
+}
+  .hero p {
+  font-size: var(--fs-2);
+}
+  .metrics > div {
+  padding: var(--sp-2) var(--sp-2);
+  gap: var(--sp-1);
+}
+  .metrics b {
+  font-size: var(--fs-2);
+}
+  .metrics span {
+  font-size: var(--fs-1);
+}
+ .nav-meta {
+  display: none;
+} 
+  .hero-strata {
+  left: 6px;
+  gap: var(--sp-1);
+  height: 36px;
+  opacity: 0.28;
+}
+  .hero-strata i:nth-child(1) {
+  height: 34px;
+}
+  .hero-strata i:nth-child(2) {
+  height: 22px;
+}
+  .hero-strata i:nth-child(3) {
+  height: 13px;
+}
+  .welcome .suggest button.deck-card {
+  height: 96px;
+}
+  .welcome .suggest .deck-card .deck-head {
+  height: 33px;
+  grid-template-columns: 22px minmax(0, 1fr) 14px;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-3);
+}
+  .welcome .suggest .deck-card .deck-title {
+  font-size: var(--fs-2);
+}
+  .welcome .suggest .deck-card .deck-body {
+  height: 63px;
+  padding: var(--sp-1) var(--sp-3) var(--sp-3) 38px;
+}
+  .welcome .suggest .deck-card .deck-desc {
+  font-size: var(--fs-1);
+}
+}
+
+@media (max-width: 330px) {
+  .dock-btn {
+  width: 28px;
+  padding: 0;
+  justify-content: center;
+}
+  .dock-btn span {
+  display: none;
+}
+    .composer {
+  margin: 0 var(--sp-3) var(--sp-2);
+  padding: var(--sp-2) var(--sp-3) var(--sp-2);
+}
+  .send.round {
+  width: 34px;
+  height: 34px;
+}
+  .hint {
+  display: none;
+}
+  .welcome h2 {
+  font-size: var(--fs-4);
+}
+}
+
+@media (max-width: 320px) {
+          .brand-text small {
+  display: none;
+}
+  .send.round {
+  width: 34px;
+  height: 34px;
+}
+  .quick-dock {
+    flex: 0 0 auto;
+    width: auto;
+    --quick-sm: 28px;
+    --quick-w: 28px;
+  }
+  .quick-dock .dock-btn.on {
+    flex-basis: var(--quick-w);
+    padding: 0;
+    justify-content: center;
+  }
+  .quick-dock .dock-btn.on span {
+    display: none;
+    max-width: 0;
+    opacity: 0;
+  }
+  .hint {
+    display: none;
+  }
+}
+
+@media (min-width: 341px) and (max-width: 420px) {
+  .quick-dock {
+    flex: 0 0 236px;
+    width: 236px;
+  }
+  .hint {
+    display: block;
+    flex: 0 0 18px;
+    width: 18px;
+    min-width: 18px;
+    padding-left: 0;
+    font-size: 0;
+  }
+  .hint::after {
+    content: "\21B5";
+    font-size: var(--fs-1);
+    color: var(--faint);
+  }
+}
+
+@media (max-width: 340px) and (min-width: 321px) {
+  .quick-dock {
+    flex: 0 0 208px;
+    width: 208px;
+  }
+  .hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero, .hero-glow, .hero-beam, .hero-copy, .metrics, .welcome .suggest button, .send, .dock-btn {
+  transition: none;
+  animation: none;
+  transform: none;
+  translate: none;
+}
+  .marq-track.run {
+  animation: none;
+}
+  .hero-glow, .hero-spot, .hero-strata i, .welcome .suggest button.deck-card, .welcome .suggest .deck-card .deck-body, .quick-dock, .palette-dock button {
+  transition: none;
+}
+  .brand .mark.mark-400 {
+    animation: none !important;
+    transform: none !important;
+  }
+  .m-wait-cell {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+
+/* 03 Border Beam · 挂在工具执行行：只在动词是“正在跑”时循环，跑完立刻停 */
+.tool.run {
+  position: relative;
+  overflow: hidden;
+}
+.tool.run::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgb(var(--accent-rgb) / 0.34) 46%, rgb(var(--accent-rgb) / 0.34) 54%, transparent 100%);
+  transform: translateX(-100%);
+  animation: beam-run 1.5s linear infinite;
+}
+@keyframes beam-run {
+  to { transform: translateX(100%); }
+}
+
+/* 02 Scroll Reveal · 新气泡进视口才浮上来，滚回去不反向播 */
+@keyframes bub-rise {
+  from { opacity: 0; transform: translate3d(0, 6px, 0); }
+  to { opacity: 1; transform: none; }
+}
+.bubble, .tool, .sys-note {
+  animation: bub-rise 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 20 Press Rebound · 按下缩、松手过冲一点再落回，只动 transform */
+button, .deck-card, .dock-btn, .send {
+  transition: transform 180ms cubic-bezier(0.2, 1.45, 0.4, 1), background-color 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease);
+}
+button:active, .deck-card:active, .dock-btn:active {
+  transform: scale(0.97);
+}
+
+
+/* 17 选中指示器：一条 1px 线，从上一个动作滑到下一个，回弹一次就停 */
+.quick-dock { position: relative; }
+.dock-line {
+  position: absolute;
+  left: 0;
+  bottom: 2px;
+  height: 1px;
+  width: 100%;
+  background: var(--accent);
+  opacity: 0.9;
+  pointer-events: none;
+  /* 只动 transform：width 过渡每帧都要重排，双核机上就是掉帧源。 */
+  transform-origin: 0 50%;
+  transition: transform 300ms cubic-bezier(0.18, 1.32, 0.32, 1);
+}
+.quick-dock .dock-btn.on {
+  border-bottom: 0;
+}
+
+/* 08 Shimmer · 只在等待块里扫，回复一落就停 */
+.m-wait-cell { position: relative; overflow: hidden; }
+.m-wait-cell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.07) 46%, transparent 72%);
+  transform: translateX(-100%);
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+@keyframes shimmer { to { transform: translateX(100%); } }
+
+/* 06 3D Tilt · 视角放在想被推远的那张卡上 */
+.welcome .suggest button.deck-card[data-slot="0"] {
+  transform: translate3d(var(--tilt-x, 0px), calc(var(--deck-y, 0px) + var(--tilt-y, 0px)), 0);
+  transition: transform 260ms var(--ease-out), clip-path 280ms var(--ease), opacity 240ms var(--ease), border-color 180ms var(--ease);
+}
+
+/* 11 Hover Lift · 悬停抬 2px，不加深阴影 */
+.welcome .suggest button.deck-card:hover {
+  transform: translate3d(var(--tilt-x, 0px), calc(var(--deck-y, 0px) - 2px + var(--tilt-y, 0px)), 0);
+}
+
+/* ============ ROG 机加工语言 v2 ============ */
+/* 1. 135° 细纹，6% */
+.app::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:repeating-linear-gradient(135deg,
+    rgb(var(--accent-rgb) / .085) 0 1px, transparent 1px 6px)}
+.stream,.hero,.composer,.foot,.top{position:relative;z-index:1}
+
+/* 2. 报头：左上切 16，左侧光条 */
+.hero{clip-path:polygon(16px 0,100% 0,100% 100%,0 100%,0 16px);padding-left:16px}
+.hero::before{content:'';position:absolute;left:0;top:16px;bottom:0;width:2px;
+  background:linear-gradient(180deg,var(--accent),rgb(var(--accent-rgb) / .12));opacity:.7}
+
+/* 3. 入口卡：右上斜切标记（不切 border，只在角上划线） */
+.deck-card{border-radius:0}
+.deck-card::after{content:'';position:absolute;right:0;top:0;width:15px;height:15px;
+  background:linear-gradient(135deg,transparent 0 calc(50% - .7px),rgb(var(--accent-rgb) / .42) 50%,transparent calc(50% + .7px)) ;
+  pointer-events:none}
+
+/* 4. 发送键：右下单刀 */
+.send.round{
+  position:relative;
+  border-radius:0;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+  background:linear-gradient(135deg,var(--accent-2) 0%,var(--accent) 42%,var(--accent-6) 100%);
+  color:var(--accent);
+}
+.send.round::before{
+  content:'';
+  position:absolute;
+  inset:1px;
+  z-index:0;
+  clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px));
+  background:
+    linear-gradient(133deg,transparent 34%,rgba(0,0,0,.34) 74%,rgba(0,0,0,.5) 100%),
+    linear-gradient(42deg,transparent 46%,rgba(255,255,255,.055) 78%,rgba(255,255,255,.13) 100%),
+    linear-gradient(135deg,var(--ink-2) 0%,var(--ink-3) 100%);
+}
+
+/* 停止态必须写在形状之后：.send 同时带 round 时，这条要能盖住渐变与切角。 */
+.send.stop{
+  background:transparent;
+  border:1px solid var(--err-a3);
+  border-radius:var(--r-send);
+  color:var(--err);
+  clip-path:none;
+  box-shadow:none;
+}
+.send.round .send-arrow{position:relative;z-index:1}
+
+/* 5. 仪表条：斜分隔 */
+.metrics > *{position:relative}
+.metrics > *::before{content:'';position:absolute;left:18px;top:3px;bottom:3px;width:1px;
+  background:rgb(var(--accent-rgb) / .22);transform:skewX(-18deg)}
+
+/* 6. 顶栏：底边刻度 */
+.top::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:3px;pointer-events:none;
+  background:repeating-linear-gradient(90deg,rgb(var(--accent-rgb) / .3) 0 1px,transparent 1px 18px);
+  mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.5) 6%,#000 22%,#000 62%,rgba(0,0,0,.35) 88%,transparent 100%);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.5) 6%,#000 22%,#000 62%,rgba(0,0,0,.35) 88%,transparent 100%);
+  opacity:.85}
+
+/* 7. 段标签 // 前导 */
+.sec-label::before,.eyebrow::before{content:'// ';color:var(--accent);opacity:.5}
+
+/* 8. 快捷条选中：斜切 */
+.dock-btn.on::after{transform:skewX(-24deg)}
+
+/* 低功耗档：品牌方块后面的扫光不跑。旋转是标识本身，保留；
+   扫光是纯装饰，双核机上它每帧都在合成。 */
+.app[data-low-power] .brand .mark.mark-400::after { animation: none; }
+
+/* 9. HUD 四角取景框 */
+.app::after{content:'';position:fixed;inset:7px;pointer-events:none;z-index:3;
+  background:
+    linear-gradient(var(--accent),var(--accent)) left top/14px 1px no-repeat,
+    linear-gradient(var(--accent),var(--accent)) left top/1px 14px no-repeat,
+    linear-gradient(var(--accent),var(--accent)) right top/14px 1px no-repeat,
+    linear-gradient(var(--accent),var(--accent)) right top/1px 14px no-repeat,
+    linear-gradient(var(--accent),var(--accent)) left bottom/14px 1px no-repeat,
+    linear-gradient(var(--accent),var(--accent)) left bottom/1px 14px no-repeat,
+    linear-gradient(var(--accent),var(--accent)) right bottom/14px 1px no-repeat,
+    linear-gradient(var(--accent),var(--accent)) right bottom/1px 14px no-repeat;
+  opacity:.20;
+}
+
+
+/* 首屏“当前页”：一条真实读数，无数据时整块隐藏 */
+.hero .page-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font: 400 var(--fs-1)/1.5 ui-monospace, Menlo, monospace;
+  color: var(--dim);
+  min-width: 0;
+}
+.hero .page-line[hidden] { display: none; }
+.hero .page-line .pl-k {
+  flex: 0 0 auto;
+  color: var(--accent);
+  opacity: 0.55;
+  letter-spacing: 0;
+}
+.hero .page-line b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  font-weight: 500;
+}
+.hero .page-line .pl-meta {
+  flex: 0 0 auto;
+  color: var(--faint);
+}
+
+/* 顶栏要压过消息区，但不能压过设置抽屉（.drawer 是 z-index:5）。
+   之前抬到 40，抽屉被顶栏盖住，顶栏的齿轮变成叉露出来，设置里就出现了两个叉。
+   取 4：高于 .stream 的 1，低于 .drawer 的 5。 */
+.top { z-index: 4; }
+.model-menu { background: var(--panel); }
+
+/* 四角是装饰层，整条层叠链上要低于 .top(4) 与 .drawer(5)：
+   Firefox 121 起再用 :has() 在设置打开时直接收掉，旧版本靠 z-index:3 已经不会再压抽屉。 */
+.app:has(.drawer.on)::after{opacity:0}

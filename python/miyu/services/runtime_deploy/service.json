@@ -1,0 +1,11 @@
+{
+  "id": "runtime.deploy",
+  "version": "27.3.0",
+  "provides": [
+    "install",
+    "summary"
+  ],
+  "requires": [
+    "relay.host"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "n": 60,
+  "top1_pct": 100,
+  "top3_pct": 100,
+  "allow_pct": 100,
+  "avoid_pct": 100,
+  "avg_allow": 4.3,
+  "prod_allow_pct": 100,
+  "prod_misses": [],
+  "misses": [],
+  "note": "本地词表覆盖基准；allow 是夹具指定 mode 的命令覆盖，prod_allow 是 wantsTools→modeOf→commandRoute 的实际路径覆盖；两者都不是线上模型命中率"
+}

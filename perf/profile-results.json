@@ -1,0 +1,203 @@
+{
+  "at": "2026-12-12T13:55:43.956Z",
+  "version": "27.0.9",
+  "low": false,
+  "bootWall": 399,
+  "boot": {
+    "now": 398,
+    "paint": [
+      [
+        "first-paint",
+        152
+      ],
+      [
+        "first-contentful-paint",
+        152
+      ]
+    ]
+  },
+  "afterBoot": {
+    "taskMs": 371,
+    "scriptMs": 16,
+    "layoutMs": 131,
+    "styleMs": 38,
+    "heap": 1546400,
+    "nodes": 453
+  },
+  "idle2s": {
+    "taskMs": 38,
+    "scriptMs": 3,
+    "layoutMs": 4,
+    "styleMs": 4,
+    "heapDelta": 22676
+  },
+  "paletteFirst": {
+    "wallMs": 169,
+    "taskMs": 128,
+    "scriptMs": 10,
+    "layoutMs": 12,
+    "styleMs": 23,
+    "heapDelta": 1100928
+  },
+  "paletteSecond": {
+    "wallMs": 85,
+    "taskMs": 52,
+    "scriptMs": 4,
+    "layoutMs": 2,
+    "styleMs": 10,
+    "heapDelta": 124920
+  },
+  "turns": [
+    {
+      "wallMs": 10580,
+      "chars": 20067,
+      "taskMs": 748,
+      "scriptMs": 145,
+      "layoutMs": 48,
+      "styleMs": 71,
+      "heapDelta": 226296,
+      "streamBlocks": 17,
+      "nodes": 768
+    },
+    {
+      "wallMs": 1445,
+      "chars": 2636,
+      "taskMs": 152,
+      "scriptMs": 28,
+      "layoutMs": 7,
+      "styleMs": 14,
+      "heapDelta": 62300,
+      "streamBlocks": 21,
+      "nodes": 804
+    },
+    {
+      "wallMs": 1429,
+      "chars": 2600,
+      "taskMs": 138,
+      "scriptMs": 23,
+      "layoutMs": 5,
+      "styleMs": 14,
+      "heapDelta": 61824,
+      "streamBlocks": 26,
+      "nodes": 838
+    },
+    {
+      "wallMs": 1454,
+      "chars": 2657,
+      "taskMs": 166,
+      "scriptMs": 29,
+      "layoutMs": 5,
+      "styleMs": 16,
+      "heapDelta": 44620,
+      "streamBlocks": 33,
+      "nodes": 877
+    },
+    {
+      "wallMs": 1522,
+      "chars": 2765,
+      "taskMs": 221,
+      "scriptMs": 32,
+      "layoutMs": 18,
+      "styleMs": 19,
+      "heapDelta": 68460,
+      "streamBlocks": 43,
+      "nodes": 923
+    },
+    {
+      "wallMs": 1472,
+      "chars": 2676,
+      "taskMs": 192,
+      "scriptMs": 28,
+      "layoutMs": 11,
+      "styleMs": 15,
+      "heapDelta": 46508,
+      "streamBlocks": 56,
+      "nodes": 971
+    },
+    {
+      "wallMs": 3141,
+      "chars": 5861,
+      "taskMs": 307,
+      "scriptMs": 64,
+      "layoutMs": 10,
+      "styleMs": 30,
+      "heapDelta": 31940,
+      "streamBlocks": 68,
+      "nodes": 997
+    },
+    {
+      "wallMs": 1451,
+      "chars": 2661,
+      "taskMs": 161,
+      "scriptMs": 35,
+      "layoutMs": 6,
+      "styleMs": 13,
+      "heapDelta": 10892,
+      "streamBlocks": 66,
+      "nodes": 995
+    },
+    {
+      "wallMs": 1501,
+      "chars": 2755,
+      "taskMs": 227,
+      "scriptMs": 43,
+      "layoutMs": 15,
+      "styleMs": 13,
+      "heapDelta": 49832,
+      "streamBlocks": 63,
+      "nodes": 988
+    },
+    {
+      "wallMs": 1449,
+      "chars": 2661,
+      "taskMs": 183,
+      "scriptMs": 38,
+      "layoutMs": 9,
+      "styleMs": 13,
+      "heapDelta": 1428,
+      "streamBlocks": 60,
+      "nodes": 980
+    },
+    {
+      "wallMs": 1490,
+      "chars": 2693,
+      "taskMs": 219,
+      "scriptMs": 43,
+      "layoutMs": 10,
+      "styleMs": 15,
+      "heapDelta": 10772,
+      "streamBlocks": 58,
+      "nodes": 977
+    },
+    {
+      "wallMs": 1467,
+      "chars": 2693,
+      "taskMs": 180,
+      "scriptMs": 33,
+      "layoutMs": 8,
+      "styleMs": 15,
+      "heapDelta": 1780,
+      "streamBlocks": 55,
+      "nodes": 970
+    }
+  ],
+  "historyChars": [
+    2,
+    20548,
+    20548,
+    20548,
+    20548,
+    20548,
+    20548,
+    20548,
+    20548,
+    20548,
+    20548,
+    20548
+  ],
+  "final": {
+    "heap": 3003484,
+    "nodes": 973
+  },
+  "errors": []
+}

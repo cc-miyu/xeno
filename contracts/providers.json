@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "providers": [
+    {
+      "id": "zhipu",
+      "order": 0,
+      "name": "智谱官方",
+      "kind": "openai",
+      "keyField": "key",
+      "keyLabel": "智谱钥匙（云端用）",
+      "keyPlaceholder": "sk-…（只走云端时填这个）",
+      "keyHelp": "国内站 · 只列当前可用的免费文本模型 · 高峰期排队",
+      "note": "国内站 · 只列当前可用的免费文本模型 · 高峰期排队",
+      "thinking": true
+    },
+    {
+      "id": "oc",
+      "order": 1,
+      "name": "OpenCode 本地",
+      "kind": "oc",
+      "ocProvider": "opencode",
+      "baseField": "ocBase",
+      "baseLabel": "OpenCode 本机地址（只在本地跑服务时填）",
+      "basePlaceholder": "http://127.0.0.1:49375",
+      "keyField": "ocKey",
+      "keyLabel": "本机密码（仅本地 OpenCode，云端用户留空）",
+      "keyPlaceholder": "云端用户留空；本地服务不填会 401",
+      "keyHelp": "本机服务 · 只列免费模型（带 -free 或公开免费名单里的）",
+      "note": "本机服务 · 只列免费模型（带 -free 或公开免费名单里的）",
+      "blocked": [
+        "beam-free",
+        "jev-1.13-free",
+        "tidepool-alpha-free"
+      ]
+    },
+    {
+      "id": "zen",
+      "order": 2,
+      "name": "OpenCode 云端",
+      "kind": "openai",
+      "keyField": "zenKey",
+      "keyLabel": "OpenCode Zen 云端钥匙（免费模型也要 key）",
+      "keyPlaceholder": "留空就不显示 Zen 云端模型",
+      "keyHelp": "Zen / Go 的 key · 只列免费模型 · 工具整段给",
+      "note": "Zen / Go 的 key · 只列免费模型 · 工具整段给",
+      "hiddenUntilKey": true,
+      "cacheKey": true,
+      "streamUsage": true
+    },
+    {
+      "id": "openrouter",
+      "order": 3,
+      "name": "OpenRouter 免费池",
+      "kind": "openai",
+      "keyField": "openrouterKey",
+      "keyLabel": "OpenRouter 钥匙（免费模型）",
+      "keyPlaceholder": "sk-or-v1-…（只走 OpenRouter 时填）",
+      "keyHelp": "openrouter.ai · 免费模型池 · 国内网络可能不稳",
+      "note": "openrouter.ai · 免费模型池 · 国内网络可能不稳",
+      "hiddenUntilKey": true,
+      "streamUsage": true
+    },
+    {
+      "id": "xfyun",
+      "order": 4,
+      "name": "讯飞星辰",
+      "kind": "openai",
+      "keyField": "xfyunKey",
+      "keyLabel": "讯飞钥匙",
+      "hiddenUntilKey": true,
+      "force": true,
+      "compact": true
+    }
+  ]
+}
