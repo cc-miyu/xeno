@@ -1,6 +1,6 @@
 {
   "id": "browser.tabs",
-  "version": "27.3.16",
+  "version": "27.3.17",
   "envelope": {
     "args": "array",
     "returns": "any",

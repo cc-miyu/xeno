@@ -105,12 +105,21 @@ function makeGl(doc) {
     contrast: gl.getUniformLocation(program, "contrast"),
     bias: gl.getUniformLocation(program, "bias"),
   };
+  // 纹理对象和采样参数只与上下文有关；每张截图重建一次是白付 GL 分配与五次状态调用。
+  const tex = gl.createTexture();
+  if (!tex) return null;
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   const ext = gl.getExtension("WEBGL_debug_renderer_info");
   const renderer = String((ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) || gl.getParameter(gl.RENDERER) || "");
   const vendor = String((ext && gl.getParameter(ext.UNMASKED_VENDOR_WEBGL)) || gl.getParameter(gl.VENDOR) || "");
   const maxTexture = Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)) || 0;
   return {
-    canvas, gl, program, buf, uni,
+    canvas, gl, program, buf, uni, tex,
     info: { api: "webgl", renderer, vendor, hardware: isHardwareRenderer(renderer), maxTexture },
   };
 }
@@ -221,20 +230,14 @@ export function createCompute(opts) {
     try {
       const gl = c.gl;
       if (typeof gl.isContextLost === "function" && gl.isContextLost()) { cache = null; return fallback2D(doc, img, box, opt.quality, t0); }
-      const tex = gl.createTexture();
+      const tex = c.tex;
+      gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
       c.canvas.width = box.width;
       c.canvas.height = box.height;
       gl.viewport(0, 0, box.width, box.height);
       gl.useProgram(c.program);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.uniform1i(c.uni.tex, 0);
       gl.uniform1f(c.uni.gray, mode);
       gl.uniform1f(c.uni.contrast, Number(opt.contrast) || 1);
@@ -242,9 +245,8 @@ export function createCompute(opts) {
       gl.clearColor(0, 0, 0, 1);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      gl.finish();
+      // 不再显式 gl.finish()：toDataURL 的读回本身就是同步点，先 finish 再多等一次 GPU 完成。
       const out = c.canvas.toDataURL("image/jpeg", Number(opt.quality) || 0.82);
-      gl.deleteTexture(tex);
       last = Object.assign({ image: out, path: "webgl", width: box.width, height: box.height, ms: Math.round((now() - t0) * 10) / 10 }, c.info);
       return last;
     } catch (e) {

@@ -1,7 +1,7 @@
 {
   "id": "session.turn",
   "description": "一轮会话的状态机：开始/片段/工具回合/结束，保证 finish 只发生一次",
-  "version": "27.3.16",
+  "version": "27.3.17",
   "provides": [
     "run",
     "stop",

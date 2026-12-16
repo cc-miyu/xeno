@@ -9,8 +9,17 @@ const CHECK_VISIBILITY = { checkOpacity: true, checkVisibilityCSS: true };
 
 // 可见不等于可操作：disabled 控件的 el.click() 是规范级 no-op，inert 子树不接事件。
 // 这一层单独成立：read 要能列出禁用控件（带标注），动作层才需要拦住它。
+// 不用 closest("[inert]")：候选表逐项扫时，选择器引擎每次都要新建匹配上下文；
+// 沿父链查属性是纯属性读取，语义相同（含元素自身）。
+function hasInert(el) {
+  for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+    if (n.hasAttribute("inert")) return true;
+  }
+  return false;
+}
+
 export function isActionable(el) {
-  return !(el.disabled || el.getAttribute("aria-disabled") === "true" || el.closest("[inert]"));
+  return !(el.disabled || el.getAttribute("aria-disabled") === "true" || hasInert(el));
 }
 
 export function isShown(el, needBox = true, seen) {
@@ -21,25 +30,28 @@ export function isShown(el, needBox = true, seen) {
 
   const cache = seen && typeof seen.has === "function" ? seen : null;
   let visible = true;
-  if (cache && cache.has(el)) {
-    visible = cache.get(el);
+  const hit = cache ? cache.get(el) : undefined;
+  if (hit !== undefined) {
+    visible = hit;
   } else {
-    const view = (el.ownerDocument && el.ownerDocument.defaultView) || null;
-    const checkedByApi = typeof el.checkVisibility === "function";
-    if (checkedByApi) {
+    if (typeof el.checkVisibility === "function") {
       visible = el.checkVisibility(CHECK_VISIBILITY);
-    } else if (view) {
-      const chain = [];
-      let n = el;
-      while (n && n.nodeType === 1) {
-        if (cache && cache.has(n)) { visible = cache.get(n); break; }
-        chain.push(n);
-        const cs = view.getComputedStyle(n);
-        if (!cs || cs.display === "none" || cs.visibility === "hidden" || cs.visibility === "collapse"
-          || Number(cs.opacity) === 0) { visible = false; break; }
-        n = n.parentElement;
+    } else {
+      const view = (el.ownerDocument && el.ownerDocument.defaultView) || null;
+      if (view) {
+        const chain = [];
+        let n = el;
+        while (n && n.nodeType === 1) {
+          const known = cache ? cache.get(n) : undefined;
+          if (known !== undefined) { visible = known; break; }
+          chain.push(n);
+          const cs = view.getComputedStyle(n);
+          if (!cs || cs.display === "none" || cs.visibility === "hidden" || cs.visibility === "collapse"
+            || Number(cs.opacity) === 0) { visible = false; break; }
+          n = n.parentElement;
+        }
+        if (cache) for (const node of chain) cache.set(node, visible);
       }
-      if (cache) for (const node of chain) cache.set(node, visible);
     }
     if (cache) cache.set(el, visible);
   }
@@ -66,25 +78,36 @@ export function isEditable(el) {
 export const NON_RENDERED = new Set(["script", "style", "noscript", "template", "meta", "link", "title"]);
 
 // 敏感字段只有一个判据：query 的输入列表/属性掩码、read 的 HTML 序列化都走这里。
+const SECRET_FIELD = /pass|pwd|secret|token|key|auth|credential|cookie|session|api|otp|card|cvv|iban|account/i;
+
 export function isSecretField(el) {
   const type = String(el.type || "").toLowerCase();
-  const name = [el.name, el.id, el.getAttribute("autocomplete")].join(" ");
-  return type === "password" || type === "hidden"
-    || /pass|pwd|secret|token|key|auth|credential|cookie|session|api|otp|card|cvv|iban|account/i.test(name);
+  if (type === "password" || type === "hidden") return true;
+  // 绝大多数按钮/链接既无 name/id 也无 autocomplete；先拼有效字段，
+  // 空串直接为 false，省掉每个候选一次数组 join + 正则匹配。
+  let name = "";
+  if (el.name) name = String(el.name);
+  if (el.id) name += " " + el.id;
+  const ac = el.getAttribute("autocomplete");
+  if (ac) name += " " + ac;
+  return !!name && SECRET_FIELD.test(name);
 }
 
 // 取“真正看得见”的文字：隐藏子节点里的字不能混进按钮/链接标签。
 // 只遍历文字节点，不碰 value；密码框的值永远不在这里出现。
+function collectVisible(node, seen, out) {
+  if (!node) return;
+  if (node.nodeType === 3) { out.push(node.nodeValue || ""); return; }
+  if (node.nodeType !== 1 || NON_RENDERED.has(node.localName) || !isShown(node, false, seen)) return;
+  for (let child = node.firstChild; child; child = child.nextSibling) collectVisible(child, seen, out);
+}
+
+// 不内建递归闭包：每次 labelOf 都建一个 walk 函数，160 个候选就是 160 份闭包。
 function visibleText(el, seen) {
   const out = [];
-  const walk = (node) => {
-    if (!node) return;
-    if (node.nodeType === 3) { out.push(node.nodeValue || ""); return; }
-    if (node.nodeType !== 1 || NON_RENDERED.has(node.localName) || !isShown(node, false, seen)) return;
-    for (let child = node.firstChild; child; child = child.nextSibling) walk(child);
-  };
-  walk(el);
-  return out.join("").replace(/\s+/g, " ").trim();
+  collectVisible(el, seen, out);
+  const s = out.join("");
+  return /\s/.test(s) ? s.replace(/\s+/g, " ").trim() : s;
 }
 
 // 序列化 HTML 时也要做字段级掩码：显式要整段 HTML 不等于可以带走密码值。
@@ -118,11 +141,12 @@ export function safeHtml(root) {
 //   2E 子树内容        → 可见文字
 //   2F title           → 最后兜底
 // 两处有意偏离规范，理由写在下面各自的位置。
-const normName = (v) => String(v == null ? "" : v).replace(/\s+/g, " ").trim();
-const cutName = (v) => {
-  const s = normName(v);
-  return s.length > 60 ? s.slice(0, 60) : s;
+const normName = (v) => {
+  const s = String(v == null ? "" : v);
+  return /\s/.test(s) ? s.replace(/\s+/g, " ").trim() : s;
 };
+const cutNorm = (s) => (s.length > 60 ? s.slice(0, 60) : s);
+const cutName = (v) => cutNorm(normName(v));
 
 // 2B：aria-labelledby 是 IDREF 列表，可以跨元素取名字。
 // 规范用 consultedNodes 集合防止自引用（<input aria-labelledby="自己">）无限递归；
@@ -143,13 +167,18 @@ function byLabelledBy(el, seen) {
   return out.join(" ");
 }
 
+// 只有这些标签能被 label[for] 关联；其它带 id 的元素去查一次选择器是白查。
+const LABELABLE = new Set(["button", "input", "meter", "output", "progress", "select", "textarea"]);
+
 // 2D：原生宿主语言的替代名。img/area 取 alt；表单控件取 label[for] 或包裹的 label。
-function byNativeLabel(el, seen) {
-  const tag = String(el.localName || "").toLowerCase();
-  if (tag === "img" || tag === "area") return normName(el.getAttribute("alt"));
+function byNativeLabel(el, seen, tag) {
+  if (tag === "img" || tag === "area") {
+    const alt = el.getAttribute("alt");
+    return alt ? normName(alt) : "";
+  }
   const doc = el.ownerDocument;
   const id = el.getAttribute("id");
-  if (doc && id) {
+  if (doc && id && LABELABLE.has(tag)) {
     let lab = null;
     try {
       lab = doc.querySelector('label[for="' + String(id).replace(/"/g, '\\"') + '"]');
@@ -161,7 +190,9 @@ function byNativeLabel(el, seen) {
       if (t) return t;
     }
   }
-  const wrap = el.closest ? el.closest("label") : null;
+  // 不用 closest("label")：每个候选都开一次选择器匹配；沿父链看 localName 足够。
+  let wrap = el;
+  while (wrap && String(wrap.localName || "").toLowerCase() !== "label") wrap = wrap.parentElement;
   if (wrap) {
     const t = visibleText(wrap, seen);
     if (t) return t;
@@ -170,7 +201,10 @@ function byNativeLabel(el, seen) {
   // 敏感框里更是凭据，都不能当名字读出来。
   if (tag === "input" && !isSecretField(el)) {
     const ty = String(el.type || "text").toLowerCase();
-    if (ty === "submit" || ty === "button" || ty === "reset") return normName(el.value);
+    if (ty === "submit" || ty === "button" || ty === "reset") {
+      const val = el.value;
+      return val ? normName(val) : "";
+    }
   }
   return "";
 }
@@ -180,21 +214,31 @@ export function labelOf(el, seen) {
   // 偏离规范 2A：规范说隐藏元素没有名字。我们靠名字诊断「有元素叫 X 但不可见」，
   // 若按规范返回空，那条报错就永远触发不了。所以这里不判隐藏。
   const by = byLabelledBy(el, seen);
-  if (by) return cutName(by);
-  const aria = normName(el.getAttribute("aria-label"));
-  if (aria) return cutName(aria);
-  const native = byNativeLabel(el, seen);
-  if (native) return cutName(native);
+  if (by) return cutNorm(by);
+  const ariaRaw = el.getAttribute("aria-label");
+  if (ariaRaw) {
+    const aria = normName(ariaRaw);
+    if (aria) return cutNorm(aria);
+  }
+  const tag = String(el.localName || "").toLowerCase();
+  const native = byNativeLabel(el, seen, tag);
+  if (native) return cutNorm(native);
   // 敏感框的“内容”就是它的值（textarea 的 textContent 也一样），不能当名字读。
   const secret = isSecretField(el);
   const content = secret ? "" : visibleText(el, seen);
-  if (content) return cutName(content);
-  const title = normName(el.getAttribute("title"));
-  if (title) return cutName(title);
+  if (content) return cutNorm(content);
+  const titleRaw = el.getAttribute("title");
+  if (titleRaw) {
+    const title = normName(titleRaw);
+    if (title) return cutNorm(title);
+  }
   // 偏离规范：placeholder 不在 accname 里（属于 HTML 的提示机制），
   // 但搜索框常常只有它，走完 2F 仍为空时兜底用。
-  const ph = normName(el.getAttribute("placeholder") || el.getAttribute("data-placeholder"));
-  if (ph) return cutName(ph);
+  const phRaw = el.getAttribute("placeholder") || el.getAttribute("data-placeholder");
+  if (phRaw) {
+    const ph = normName(phRaw);
+    if (ph) return cutNorm(ph);
+  }
   // 敏感框最多给固定标签，绝不回退到 el.value。
   if (secret) return String(el.type || "").toLowerCase() === "password" ? "密码框" : "敏感输入框";
   return cutName(el.name);

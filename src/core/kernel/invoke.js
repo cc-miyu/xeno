@@ -4,7 +4,6 @@ import { argsBytes, SAMPLE_MASK, EMPTY_ARGS, nowMs, record } from "./metrics.js"
 import { ensure } from "./lifecycle.js";
 
 function checkGrant(ctx, caller, id, op) {
-  if (caller === "host" || caller === null || caller === undefined) return;
   const c = ctx.defs.get(caller);
   if (!c) throw fail("E_CAP_DENIED", { message: "调用方不存在：" + caller });
   if (!allowed(c, id, op)) {
@@ -22,7 +21,7 @@ function checkGrant(ctx, caller, id, op) {
 export function invoke(ctx, id, op, args, meta, caller) {
   const d = ctx.defs.get(id);
   if (!d) throw fail("E_SERVICE_OP", { message: "没有这个服务：" + id });
-  checkGrant(ctx, caller, id, op);
+  if (caller !== "host" && caller !== null && caller !== undefined) checkGrant(ctx, caller, id, op);
   if (!d.ops.has(op)) throw fail("E_SERVICE_OP", { message: id + " 的清单里没有「" + op + "」", stage: "内核", service: id });
   const argv = args === undefined ? EMPTY_ARGS : (Array.isArray(args) ? args : [args]);
   // 上限是策略：内核实例启动时给，不给就当作不限（量了但不管）。
@@ -45,22 +44,27 @@ export function invoke(ctx, id, op, args, meta, caller) {
   const timed = !!s && (s.calls === 0 || (s.calls & SAMPLE_MASK) === 0);
   const started = timed ? nowMs() : 0;
   ctx.inflight.set(id, (ctx.inflight.get(id) || 0) + 1);
-  let settled = false;
-  const finish = (err) => {
-    if (settled) return;
-    settled = true;
-    ctx.inflight.set(id, Math.max(0, (ctx.inflight.get(id) || 0) - 1));
-    record(ctx.stats, id, started, err, timed);
-  };
   let box;
   try { box = ensure(ctx, id); }
-  catch (e) { finish(e); throw e; }
+  catch (e) { finishCall(ctx, id, started, e, timed); throw e; }
   let out;
   try { out = box.handle(op, argv, meta); }
-  catch (e) { finish(e); throw e; }
+  catch (e) { finishCall(ctx, id, started, e, timed); throw e; }
   if (out && typeof out.then === "function") {
-    return out.then((v) => { finish(null); return v; }, (e) => { finish(e); throw e; });
+    let settled = false;
+    const done = (err) => {
+      if (settled) return;
+      settled = true;
+      finishCall(ctx, id, started, err, timed);
+    };
+    return out.then((v) => { done(null); return v; }, (e) => { done(e); throw e; });
   }
-  finish(null);
+  finishCall(ctx, id, started, null, timed);
   return out;
+}
+
+// 同步调用占绝大多数；把收口放到模块函数里，避免每次 invoke 都新建一个 finish 闭包。
+function finishCall(ctx, id, started, err, timed) {
+  ctx.inflight.set(id, Math.max(0, (ctx.inflight.get(id) || 0) - 1));
+  record(ctx.stats, id, started, err, timed);
 }

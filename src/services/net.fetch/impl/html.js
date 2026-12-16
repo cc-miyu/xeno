@@ -1,11 +1,52 @@
 // HTML/RSS 只做正文和链接提取，不碰网络。
 const BLOCK = new Set("p div li tr h1 h2 h3 h4 h5 h6 section article br".split(" "));
 const SKIP = new Set("script style noscript svg head iframe".split(" "));
-const ENT = { nbsp: " ", lt: "<", gt: ">", quot: '"', "#39": "'", amp: "&" };
-const cleanText = (s) => s
-  .replace(/&(nbsp|lt|gt|quot|#39|amp);/g, (m, k) => ENT[k])
-  .replace(/[ \t]+/g, " ").replace(/ \n/g, "\n").replace(/\n{3,}/g, "\n\n")
-  .trim();
+// 单遍完成实体还原、空白折叠与 trim：旧实现连续跑五条正则，整段正文被反复
+// 复制；长网页上这一步比标签扫描还贵。状态顺序必须保持和旧链一致：
+// 空格先于换行则丢掉（" \n" → "\n"），换行后的空格保留（"\n " 不动）。
+function cleanText(s) {
+  let out = "";
+  let i = 0;
+  const n = s.length;
+  let space = false;
+  let nl = 0;
+  const flushTail = () => {
+    if (nl) { out += nl >= 2 ? "\n\n" : "\n"; nl = 0; }
+    if (space) { out += " "; space = false; }
+  };
+  while (i < n) {
+    const c = s.charCodeAt(i);
+    if (c === 38) {
+      let hit = "";
+      let len = 0;
+      if (s.startsWith("nbsp;", i + 1)) { space = true; i += 6; continue; }
+      if (s.startsWith("lt;", i + 1)) { hit = "<"; len = 4; }
+      else if (s.startsWith("gt;", i + 1)) { hit = ">"; len = 4; }
+      else if (s.startsWith("quot;", i + 1)) { hit = '"'; len = 6; }
+      else if (s.startsWith("#39;", i + 1)) { hit = "'"; len = 5; }
+      else if (s.startsWith("amp;", i + 1)) { hit = "&"; len = 5; }
+      if (hit) {
+        if (nl || space) flushTail();
+        out += hit;
+        i += len;
+        continue;
+      }
+    }
+    if (c === 32 || c === 9) { space = true; i += 1; continue; }
+    if (c === 10) { space = false; nl += 1; i += 1; continue; }
+    if (nl || space) flushTail();
+    let j = i + 1;
+    while (j < n) {
+      const d = s.charCodeAt(j);
+      if (d === 38 || d === 32 || d === 9 || d === 10) break;
+      j += 1;
+    }
+    out += s.slice(i, j);
+    i = j;
+  }
+  if (nl || space) flushTail();
+  return out.trim();
+}
 
 function tagEnd(s, from) {
   let quote = 0;
@@ -23,12 +64,16 @@ function tagEnd(s, from) {
 
 function tagName(s, from, end) {
   let i = from;
+  let upper = false;
   while (i < end) {
     const ch = s.charCodeAt(i);
     if (ch <= 32 || ch === 47 || ch === 62) break;
+    // 非 ASCII 标签名直接走 toLowerCase，避免漏掉 Unicode 大写（如 Ä）。
+    if ((ch >= 65 && ch <= 90) || ch > 127) upper = true;
     i += 1;
   }
-  return s.slice(from, i).toLowerCase();
+  const name = s.slice(from, i);
+  return upper ? name.toLowerCase() : name;
 }
 
 function isTagStart(s, at) {
@@ -44,13 +89,13 @@ function isTagStart(s, at) {
 function skipStep(s, st) {
   const lt = s.indexOf("<", st.i);
   if (lt < 0) return false;
-  if (s.startsWith("<!--", lt)) {
+  if (s.charCodeAt(lt + 1) === 33 && s.charCodeAt(lt + 2) === 45 && s.charCodeAt(lt + 3) === 45) {
     const end = s.indexOf("-->", lt + 4);
     st.i = end < 0 ? s.length : end + 3;
     return true;
   }
   if (!isTagStart(s, lt)) { st.i = lt + 1; return true; }
-  const closing = s.startsWith("</", lt);
+  const closing = s.charCodeAt(lt + 1) === 47;
   const from = closing ? lt + 2 : lt + 1;
   const end = tagEnd(s, from);
   if (end < 0) return false;
@@ -60,8 +105,10 @@ function skipStep(s, st) {
       st.depth -= 1;
       if (st.depth <= 0) { st.skip = ""; st.depth = 0; }
     }
-  } else if (name === st.skip && !s.slice(lt, end).trimEnd().endsWith("/")) {
-    st.depth += 1;
+  } else if (name === st.skip) {
+    let tail = end - 1;
+    while (tail >= from && s.charCodeAt(tail) <= 32) tail -= 1;
+    if (s.charCodeAt(tail) !== 47) st.depth += 1;
   }
   st.i = end + 1;
   return true;
@@ -73,7 +120,8 @@ function tagStep(s, st) {
   if (lt < 0) { st.parts.push(s.slice(st.i)); return false; }
   if (lt > st.i) st.parts.push(s.slice(st.i, lt));
 
-  if (s.startsWith("<!--", lt)) {
+  const next = s.charCodeAt(lt + 1);
+  if (next === 33 && s.charCodeAt(lt + 2) === 45 && s.charCodeAt(lt + 3) === 45) {
     const end = s.indexOf("-->", lt + 4);
     st.i = end < 0 ? s.length : end + 3;
     st.parts.push(" ");
@@ -85,7 +133,7 @@ function tagStep(s, st) {
     st.i = lt + 1;
     return true;
   }
-  if (s.startsWith("<!", lt) || s.startsWith("<?", lt)) {
+  if (next === 33 || next === 63) {
     const end = tagEnd(s, lt + 1);
     st.i = end < 0 ? s.length : end + 1;
     return true;
@@ -93,7 +141,7 @@ function tagStep(s, st) {
 
   const end = tagEnd(s, lt + 1);
   if (end < 0) { st.parts.push(s.slice(lt)); return false; }
-  const closing = s.charCodeAt(lt + 1) === 47;
+  const closing = next === 47;
   const from = closing ? lt + 2 : lt + 1;
   const name = tagName(s, from, end);
   let tail = end - 1;

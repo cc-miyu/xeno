@@ -6,7 +6,15 @@
 // 命令解析，报“没有这件工具”，不会静默乱执行。
 
 function takeJson(t) {
-  try { return JSON.parse(t); } catch (e) { /* 注释：best-effort —— 整串不是 JSON 时继续找嵌在文本里的那一段 */ }
+  // 一行命令（read / click 12 / 中文短句）不可能是 JSON 对象；原先先 JSON.parse
+  // 再 catch 的写法把每次命令解析都变成一次抛异常，异常栈比解析本身贵得多。
+  // 只有可能构成 JSON 值的首字符才走直达解析，其余直接找嵌入的 JSON。
+  const c0 = t.charCodeAt(0);
+  const scalar = c0 === 34 || c0 === 45 || (c0 >= 48 && c0 <= 57)
+    || t === "true" || t === "false" || t === "null";
+  if (c0 === 123 || c0 === 91 || scalar) {
+    try { return JSON.parse(t); } catch (e) { /* 注释：best-effort —— 整串不是 JSON 时继续找嵌在文本里的那一段 */ }
+  }
   const a = t.indexOf("{"), b = t.lastIndexOf("}");
   const c = t.indexOf("["), d = t.lastIndexOf("]");
   const hasObj = a >= 0 && b > a, hasArr = c >= 0 && d > c;

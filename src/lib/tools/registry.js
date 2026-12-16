@@ -86,19 +86,33 @@ const cut = (s, n) => {
   return v.length > n ? v.slice(0, n - 1) + "…" : v;
 };
 
+// 名称、说明、用法都是静态目录；每一行只在模块加载时格式化一次。
+// 以前每轮拼提示词都重跑 cut 的正则和切片，内容一直不变，纯属重复劳动。
+const CATALOG_ROW = {};
+const CANDIDATE_ROW = {};
+for (const n of ALL_TOOLS) {
+  const t = TOOLS[n] || {};
+  const use = cut(USAGE_BY_TOOL[n] || "", 76);
+  CATALOG_ROW[n] = "- " + short(n) + "：" + cut(t.brief || t.desc || "", 42)
+    + (use ? "｜" + use : "")
+    + (t.irreversible ? "｜不可逆：" + cut(t.irreversible, 44) : "");
+  const useC = cut(USAGE_BY_TOOL[n] || "", 120);
+  const notFor = cut(t.notFor || "", 96);
+  const ret = cut(t.returns || "", 64);
+  CANDIDATE_ROW[n] = "- " + short(n) + "：" + cut(t.brief || t.desc || "", 56)
+    + (useC ? "\n  用法：" + useC : "")
+    + (notFor ? "\n  不要：" + notFor : "")
+    + (t.irreversible ? "\n  不可逆：" + t.irreversible : "")
+    + (ret ? "\n  返回：" + ret : "");
+}
+
 // 常驻目录：只给“名称 + 一句职责 + 最短用法”。参数、禁用场景、返回值不在这里，
 // 由 candidateDoc 按本轮候选下发。这样系统提示的稳定前缀不随每轮意图变化，
 // 既保住供应商前缀缓存，又不让模型一次面对 18 套完整说明。
 export function catalogDoc(names) {
   const list = (names || []).map(canonical).filter(Boolean);
   if (!list.length) return "";
-  const rows = list.map((n) => {
-    const t = TOOLS[n] || {};
-    const use = cut(USAGE_BY_TOOL[n] || "", 76);
-    return "- " + short(n) + "：" + cut(t.brief || t.desc || "", 42)
-      + (use ? "｜" + use : "")
-      + (t.irreversible ? "｜不可逆：" + cut(t.irreversible, 44) : "");
-  });
+  const rows = list.map((n) => CATALOG_ROW[n] || "");
   return "- miyu(cmd[,body])：一行命令；body 只放 html 的 HTML。\n"
     + "工具目录（常驻，只用来认识工具；本轮真正能执行的只有用户消息里「本轮可用命令」那一行，目录里有、那一行没列的，调了会被拒）：\n" + rows.join("\n");
 }
@@ -114,17 +128,7 @@ export function candidateDoc(verbs, limit) {
     if (names.length >= cap) break;
   }
   if (!names.length) return "";
-  const rows = names.map((n) => {
-    const t = TOOLS[n] || {};
-    const use = cut(USAGE_BY_TOOL[n] || "", 120);
-    const notFor = cut(t.notFor || "", 96);
-    const ret = cut(t.returns || "", 64);
-    return "- " + short(n) + "：" + cut(t.brief || t.desc || "", 56)
-      + (use ? "\n  用法：" + use : "")
-      + (notFor ? "\n  不要：" + notFor : "")
-      + (t.irreversible ? "\n  不可逆：" + t.irreversible : "")
-      + (ret ? "\n  返回：" + ret : "");
-  });
+  const rows = names.map((n) => CANDIDATE_ROW[n] || "");
   return "可用工具（全量）：\n" + rows.join("\n");
 }
 

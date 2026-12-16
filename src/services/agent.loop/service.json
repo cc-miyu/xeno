@@ -1,7 +1,7 @@
 {
   "id": "agent.loop",
   "description": "跑完一轮对话：选模型、收流、落工具、收尾；排队不在这",
-  "version": "27.3.16",
+  "version": "27.3.17",
   "provides": [
     "talk",
     "warmPlan"
