@@ -1,5 +1,5 @@
 import { later } from "../../../core/index.js";
-import { isEditable, isEditHost } from "./read.js";
+import { isEditable, isEditHost, isSecretField } from "./read.js";
 import { boxText, boxSaid } from "./actions-common.js";
 
 // 按键动作族。现在只有 press，但 press 本身要判三件事——焦点在不在框上、
@@ -50,6 +50,9 @@ export function createPress({ d, w, withDiff }) {
     const left = boxText(at);
     const hint = multi ? "\n（这个框天生多行：回车在这里通常只是换行。真要提交，用 click 点这个站的发送/提交按钮）" : "";
     if (left === null) return out + "\n（框里现在读不到，不能确认发没发出去；需要确认页面结果再 read）";
-    return out + (left ? "\n（框里还有「" + left.slice(0, 20) + "」，多半没发出去）" + hint : "\n（「" + was.slice(0, 20) + "」发出去了，框已清空）");
+    // 敏感框只报“还有字 / 已清空”，回执会进聊天记录和模型上下文，不能回读内容。
+    const secret = isSecretField(at);
+    const say = (v) => (secret ? "（敏感输入不回读）" : "「" + v.slice(0, 20) + "」");
+    return out + (left ? "\n（框里还有" + say(left) + "，多半没发出去）" + hint : "\n（" + say(was) + "发出去了，框已清空）");
   };
 }

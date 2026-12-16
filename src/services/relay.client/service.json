@@ -1,7 +1,7 @@
 {
   "id": "relay.client",
   "description": "本机中转长连：attach 上去等派活，收到 call 转工具，断线指数退避重连",
-  "version": "27.3.8",
+  "version": "27.3.9",
   "provides": [
     "start",
     "stop",

@@ -1,6 +1,6 @@
 {
   "id": "relay.host",
-  "version": "27.3.8",
+  "version": "27.3.9",
   "provides": [
     "status",
     "serve"
