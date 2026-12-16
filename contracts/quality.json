@@ -1,7 +1,7 @@
 {
   "version": 1,
   "schema": 1,
-  "title": "27.3.1 质量工程契约账本",
+  "title": "27.3.2 质量工程契约账本",
   "contracts": [
     {
       "id": "stream.visible-complete",

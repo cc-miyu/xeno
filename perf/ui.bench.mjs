@@ -64,7 +64,7 @@ async function run() {
     window.__miyuPerf = { calls, chats: 0, errors: [] };
     window.addEventListener('error', (e) => window.__miyuPerf.errors.push(String(e.message || e)));
     window.browser = {
-      runtime: { connect: () => port, getManifest: () => ({ version: '27.3.1' }), getURL: (x) => x },
+      runtime: { connect: () => port, getManifest: () => ({ version: '27.3.2' }), getURL: (x) => x },
       tabs: { create() {} },
       storage: { local: { get: async () => ({}), set: async () => {} } },
     };

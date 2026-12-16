@@ -77,6 +77,6 @@ export function createType(dom, withDiff) {
     const nowText = secret ? "" : (boxText(el) || "").slice(0, 40);
     return out + (nowText && out.indexOf("框「") < 0 ? "\n（输入框现在是「" + nowText + "」）" : "")
       + pick.why
-      + (args.submit ? said : "\n（还没提交；下一步 press Enter 就发出去" + submitHandle(dom, el) + "）");
+      + (args.submit ? said : "\n（已按用户要求填入，还没提交；用户明确要发送时再 press Enter" + submitHandle(dom, el) + "）");
   };
 }

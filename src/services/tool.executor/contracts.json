@@ -1,6 +1,6 @@
 {
   "id": "tool.executor",
-  "version": "27.3.1",
+  "version": "27.3.2",
   "envelope": {
     "args": "array",
     "returns": "any",

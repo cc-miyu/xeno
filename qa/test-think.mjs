@@ -3,6 +3,7 @@ import { createPanelEvents } from "../src/services/ui.shell/impl/panel-events.js
 import { createTurns } from "../src/services/ui.shell/impl/turns.js";
 import { PROTOCOL_NOTE, systemPrompt } from "../src/lib/prompt.js";
 import { submitSaid } from "../src/services/browser.page/impl/actions-common.js";
+import { createType } from "../src/services/browser.page/impl/actions-write.js";
 
 // 思考块不再把“执行中/等下一步”盖成“思考中”；多步思考分段保留，收尾不丢前几步。
 let bad = 0;
@@ -107,6 +108,23 @@ ok("框里留字的提交回执不再催着 read", /要看结果再 read/.test(s
 input.value = "";
 const cleared = submitSaid(input, false, "明白，已完成");
 ok("框清空的提交回执直接确认已发出", /发出去了，框已清空/.test(cleared) && !/read/.test(cleared), cleared);
+
+input.value = "";
+const box = document.createElement("input");
+box.scrollIntoView = () => {};
+const fakeDom = {
+  d: document, w: dom.window, BY_EL: new Map(), trusted: null,
+  collect: () => [box],
+  targetOf: () => box,
+  setValue: (el, v) => { el.value = v; },
+  pickOption: () => "",
+};
+const typeOnly = createType(fakeDom, async (_label, fn) => { await fn(); return "好了"; });
+const typed = await typeOnly({ text: "明白，已完成" });
+ok("只填字未提交的回执不催着按回车", /用户明确要发送时再 press Enter/.test(typed) && !/下一步 press Enter/.test(typed), typed);
+ok("未提交回执不再出现下一步指令口吻", !/下一步 press Enter 就发出去/.test(typed));
+const srcPrompt = systemPrompt({}, true, true, { BASE_SET: ["browser_type"], catalogDoc: () => "工具表" }, false);
+ok("提示词禁止只让输入时擅自提交", /不要擅自 press Enter 或点发送/.test(PROTOCOL_NOTE) && /不要擅自 press Enter 或点发送/.test(srcPrompt));
 
 if (bad) { console.log("\n" + bad + " 项没过"); process.exit(1); }
 console.log("\n全过");

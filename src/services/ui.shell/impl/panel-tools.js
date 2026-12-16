@@ -32,7 +32,7 @@ export function handleTool(a, cur, toolChip) {
     chip.dataset.ret = "跑着…";
     return;
   }
-  if (cur.status) cur.status.textContent = "整理答案…";
+  if (cur.status) cur.status.textContent = "等下一步…";
   const last = ensure();
   last.classList.remove("run");
   last.classList.remove("bad");
