@@ -12,7 +12,7 @@ export function brief(value, cap, secret) {
   }
 }
 
-function mask(v, keys) {
+export function mask(v, keys) {
   if (!v || typeof v !== "object") return v;
   const out = {};
   for (const k of Object.keys(v)) {

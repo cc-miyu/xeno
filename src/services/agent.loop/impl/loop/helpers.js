@@ -1,8 +1,17 @@
 import { fail, isMiyu, safeCall } from "../../../../core/index.js";
 import { presentText } from "../../../../lib/errors/index.js";
+import { mask } from "../../../../lib/index.js";
 
 // UI 回调不能反过来杀死工具；异常边界在 core.safeCall 一处收口。
-export const makeEmitTool = () => (fn, arg) => safeCall(fn, arg);
+// 发给 UI 的 tool 事件可能带 args（侧栏 chip 点开会展示），敏感参数按工具声明的
+// secretArgs 先掩码，原文只留在本次执行里，不进 UI。
+export const makeEmitTool = (registry) => (fn, arg) => {
+  const raw = arg && arg.args;
+  const tool = registry && typeof registry.toolOf === "function" ? registry.toolOf(arg && arg.name) : null;
+  const keys = tool && tool.secretArgs;
+  if (raw && keys && keys.length) arg = Object.assign({}, arg, { args: mask(raw, keys) });
+  return safeCall(fn, arg);
+};
 
 export function makeTabFor(registry) {
   const isTabTool = (name) => {

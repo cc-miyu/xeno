@@ -38,7 +38,7 @@ const mock = () => {
     disconnect() {},
   };
   window.browser = {
-    runtime: { connect: () => port, getManifest: () => ({ version: "27.3.13" }), getURL: (x) => x },
+    runtime: { connect: () => port, getManifest: () => ({ version: "27.3.14" }), getURL: (x) => x },
     tabs: { create() {} },
     storage: { local: { get: async () => ({}), set: async () => {} } },
   };

@@ -12,7 +12,7 @@ export function createTalk(deps) {
   if (!scheduler || !registry || !prompt || !intent) {
     throw fail("E_INTERNAL", { message: "agent.loop 少了通用接口依赖" });
   }
-  const emitTool = makeEmitTool();
+  const emitTool = makeEmitTool(registry);
   const { isTabTool, tabFor } = makeTabFor(registry);
   const prepare = createPrepare({ catalog, prompt, registry });
   const commandLine = (text) => commandLineOf(text, registry, intent);

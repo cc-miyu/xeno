@@ -1,7 +1,7 @@
 {
   "id": "store.config",
   "description": "配置读写与迁移：契约字段清洗、旧版配置升级、密钥与地址存取",
-  "version": "27.3.13",
+  "version": "27.3.14",
   "provides": [
     "DEFAULTS",
     "ENDPOINT",
