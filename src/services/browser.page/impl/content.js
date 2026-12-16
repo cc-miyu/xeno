@@ -7,7 +7,7 @@ import { makeTrusted } from "./trusted.js";
 import { makeDiff } from "./diff.js";
 import { createQuery } from "./query.js";
 import { createHub } from "./hub.js";
-import { makeRead, makeCandidates, isShown, isEditable } from "./read.js";
+import { makeRead, makeCandidates, isShown, isEditable, isSecretField } from "./read.js";
 import { makeStorage } from "./storage.js";
 import { makeWait } from "./wait.js";
 
@@ -54,7 +54,7 @@ function makePageAct({ dom, actions, clip }) {
     scroll_into_view: (a) => { const el = dom.targetOf(a); el.scrollIntoView({ block: "center", behavior: "instant" }); return "滚到了 " + JSON.stringify(dom.LABEL(el) || "目标"); },
     copy: async (a) => {
       const el = dom.targetOf(a);
-      if (String(el.type || "").toLowerCase() === "password") throw fail("E_TOOL_FAIL", { message: "密码框的值不写入剪贴板" });
+      if (isSecretField(el)) throw fail("E_TOOL_FAIL", { message: "敏感字段的值不写入剪贴板" });
       if (el.select) el.select();
       return clip({ action: "write", text: String(el.value != null ? el.value : el.innerText || "") });
     },

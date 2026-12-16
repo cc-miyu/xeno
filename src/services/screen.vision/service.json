@@ -1,7 +1,7 @@
 {
   "id": "screen.vision",
   "description": "识屏：截图→核显缩图→本机 OCR 或视觉模型→能塞进上下文的文字",
-  "version": "27.3.14",
+  "version": "27.3.15",
   "provides": [
     "capture",
     "run",
