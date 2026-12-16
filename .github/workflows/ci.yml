@@ -24,9 +24,11 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: npm ci
       - run: node tools/build.mjs
+      - run: npm test
       - run: node tools/gates.mjs
-      - run: node --test tests/js/*.spec.mjs
-      - run: python3 -m unittest discover -s tests/py -q
+      - run: node tools/contracts.mjs
+      - run: node tools/audit.mjs
+      - run: python3 -m compileall -q python
 
   lab:
     runs-on: ubuntu-latest
