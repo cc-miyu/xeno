@@ -1,6 +1,6 @@
 {
   "id": "tooling.build",
-  "version": "27.3.5",
+  "version": "27.3.6",
   "envelope": {
     "args": "array",
     "returns": "any",

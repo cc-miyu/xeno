@@ -49,7 +49,7 @@ export function createDom({ w, d, trusted }) {
   const { fire, setValue, pickOption } = createEventTools({ w, viewOf });
   return {
     d, w, BY_ID: index.BY_ID, BY_EL: index.BY_EL, deepAll: index.deepAll, collect: index.collect,
-    renumber: index.renumber, bodyText, pageInfo, candidates, find, targetOf, fire, setValue, pickOption, viewOf, LABEL,
+    renumber: index.renumber, index, bodyText, pageInfo, candidates, find, targetOf, fire, setValue, pickOption, viewOf, LABEL,
     trusted: trusted || null,
   };
 }
