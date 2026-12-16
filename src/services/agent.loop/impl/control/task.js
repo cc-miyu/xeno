@@ -51,6 +51,7 @@ export function createTask(goal, route, now) {
     failStreak: 0,
     lastFp: "",
     repeatStreak: 0,
+    quietStreak: 0,
     reflections: [],
     cache: new Map(),
     inflight: new Map(),
@@ -74,7 +75,8 @@ export function checkpoint(task, msgs) {
 
 export function rollback(task, msgs) {
   if (!task || !task.checkpoint || task.rollbacks >= 1) return false;
-  if (task.failStreak < 2) return false;
+  // 连续失败，或连续几次动作页面都没有变化（quietStreak）：都算原地打转，回到稳定点。
+  if (task.failStreak < 2 && (Number(task.quietStreak) || 0) < 2) return false;
   msgs.length = 0;
   for (const row of task.checkpoint) msgs.push(row);
   task.rollbacks += 1;
@@ -82,6 +84,7 @@ export function rollback(task, msgs) {
   task.lastFail = "";
   task.lastFp = "";
   task.repeatStreak = 0;
+  task.quietStreak = 0;
   return true;
 }
 

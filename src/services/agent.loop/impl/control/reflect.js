@@ -12,9 +12,10 @@ export function reflectNode(task, stage, extra, now) {
   if (!task) return { stage, dimensions: [], issues: [], level: 0, note: "" };
   const text = String((extra && extra.text) || "").trim();
   const repeat = Number(extra && extra.repeat) || 0;
+  const quiet = Number(task.quietStreak) || 0;
   const goalOk = Boolean(String(task.goal || "").trim());
   const evidenceOk = task.mode === "chat" || task.okCalls > 0 || !task.steps;
-  const actionOk = task.failStreak === 0 && repeat < 2;
+  const actionOk = task.failStreak === 0 && repeat < 2 && quiet < 2;
   const budgetOk = !exhausted(task, now);
   const outputOk = stage !== "final" || Boolean(text);
   const issues = [];
@@ -29,8 +30,10 @@ export function reflectNode(task, stage, extra, now) {
   if (!goalOk) issues.push({ id: "goal", level: 3, text: dims[0].issue });
   if (!evidenceOk) issues.push({ id: "evidence", level: 2, text: dims[1].issue });
   if (!actionOk) {
-    const level = task.failStreak >= 2 || repeat >= 2 ? 3 : 1;
-    const why = task.failStreak ? task.failStreak + " 次连续失败" : "同一动作重复 " + repeat + " 次";
+    const level = task.failStreak >= 2 || repeat >= 2 || quiet >= 2 ? 3 : 1;
+    const why = task.failStreak
+      ? task.failStreak + " 次连续失败"
+      : (quiet >= 2 ? "连续 " + quiet + " 次动作页面没有变化" : "同一动作重复 " + repeat + " 次");
     issues.push({ id: "action", level, text: why + "；先换路径，不要原地重试" });
   } else if (repeat === 1) {
     issues.push({ id: "repeat", level: 1, text: "同一动作已经做过一次；确认状态真的变了再重试" });
@@ -60,6 +63,6 @@ export function recordReflection(task, refl, now) {
 
 export function rollbackNote(task) {
   const last = task && task.reflections && task.reflections[task.reflections.length - 1];
-  return "（节点反思·回滚）已回到上一个稳定点；不要重放刚失败的动作。"
+  return "（节点反思·回滚）已回到上一个稳定点；不要重放刚才的动作。"
     + (last ? " 触发项：" + last.issues.join("；") + "。" : "");
 }

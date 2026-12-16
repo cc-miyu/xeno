@@ -74,6 +74,7 @@ export function report(task, result) {
     cached: task.cached,
     rollbacks: task.rollbacks,
     repeatStreak: task.repeatStreak,
+    quietStreak: task.quietStreak,
     route: task.route,
     reflections: task.reflections,
     reflectStats: reflectStats(task),

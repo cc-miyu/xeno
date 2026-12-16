@@ -1,6 +1,19 @@
 import { CACHEABLE, fingerprint } from "./cache.js";
 import { exhausted } from "./task.js";
 
+// 页面层回执已经写明“这一下动没动页面”（browser.page/impl/diff.js）：
+// 有变化是「【变化】…」，观察窗内没看到是「【变化】观察窗 …ms 内未检出…」。
+// 只有会产出这种回执的动作才算进展；read/wait 这类不报变化的工具不参与，
+// 不影响计数。参数指纹只认“紧邻两次一模一样”，交替 read 或换个参数就会
+// 把计数清零，所以原地打转必须同时看这个页面事实。
+const CHANGE = "【变化】";
+const QUIET = "【变化】观察窗 ";
+export function progressOf(text) {
+  const s = String(text || "");
+  if (!s.includes(CHANGE)) return "";
+  return s.includes(QUIET) ? "quiet" : "change";
+}
+
 export function beginCall(task, name, args, now, tabKey) {
   // 只读缓存必须带页身份：同一轮里用户手动切页后，同参数 read 不能复用
   // 上一页的正文，否则模型会拿旧编号去操作新页。非页工具不传 tabKey，
@@ -45,6 +58,9 @@ export function acceptCall(task, fp, name, text) {
   task.okCalls += 1;
   task.failStreak = 0;
   task.lastFail = "";
+  const pg = progressOf(text);
+  if (pg === "quiet") task.quietStreak = (Number(task.quietStreak) || 0) + 1;
+  else if (pg === "change") task.quietStreak = 0;
   // 只有同一 fp 的成功才算销账；换一条动作做成不能让整轮失败历史消失。
   // failures 仍保留总次数，failureBy 里留的是尚未被同一调用成功覆盖的失败。
   task.failureBy.delete(fp);

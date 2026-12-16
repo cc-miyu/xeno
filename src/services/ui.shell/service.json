@@ -1,7 +1,7 @@
 {
   "id": "ui.shell",
   "description": "侧栏外壳：骨架、历史、气泡、工具卡片、滚动与主题",
-  "version": "27.3.6",
+  "version": "27.3.7",
   "provides": [
     "mountPanel"
   ],

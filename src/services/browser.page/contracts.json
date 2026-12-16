@@ -1,6 +1,6 @@
 {
   "id": "browser.page",
-  "version": "27.3.6",
+  "version": "27.3.7",
   "envelope": {
     "args": "array",
     "returns": "any",
