@@ -125,6 +125,7 @@ patch("bench/host.bench.mjs", (t) => t.replace(/(version:\s*")\d+\.\d+\.\d+/g, `
 for (const f of ["perf/profile.bench.mjs", "perf/paint.bench.mjs", "perf/ui.bench.mjs", "perf/cache.bench.mjs"]) {
   patch(f, (t) => t.replace(/'\d+\.\d+\.\d+'/g, `'${VER}'`).replace(/"\d+\.\d+\.\d+"/g, `"${VER}"`));
 }
+patch("python/miyu/__init__.py", (t) => t.replace(/(__version__\s*=\s*")[^"]+(")/, `$1${VER}$2`));
 patch("python/pyproject.toml", (t) => t.replace(/(version\s*=\s*")\d+\.\d+\.\d+/g, `$1${VER}`));
 patch("package-lock.json", (t) => {
   const j = JSON.parse(t);
